@@ -1,0 +1,73 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace LibraryManagementSystem.UI
+{
+    internal static class RoundedCorners
+    {
+        public static void Apply(Control control, int radius, Color? borderColor = null)
+        {
+            Control parent = control.Parent;
+            Rectangle previousBounds = control.Bounds;
+
+            // Windows clips child windows to whole pixels. Leave a narrow band
+            // around that clip for the parent to blend against its own background.
+            void UpdateClip(object sender, EventArgs args)
+            {
+                Region previous = control.Region;
+                using (var clip = Outline(control.ClientSize, radius, 1.5f))
+                    control.Region = new Region(clip);
+                previous?.Dispose();
+                parent.Invalidate(Rectangle.Union(previousBounds, control.Bounds));
+                previousBounds = control.Bounds;
+            }
+
+            void PaintEdge(object sender, PaintEventArgs args)
+            {
+                if (!control.Visible || !args.ClipRectangle.IntersectsWith(control.Bounds)) return;
+                var g = args.Graphics;
+                var state = g.Save();
+                try
+                {
+                    g.TranslateTransform(control.Left, control.Top);
+                    if (control.Region != null) g.ExcludeClip(control.Region);
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (var path = Outline(control.ClientSize, radius, 0.5f))
+                    using (var brush = new SolidBrush(control.BackColor))
+                    {
+                        g.FillPath(brush, path);
+                        if (borderColor.HasValue)
+                            using (var pen = new Pen(borderColor.Value, 1f))
+                                g.DrawPath(pen, path);
+                    }
+                }
+                finally { g.Restore(state); }
+            }
+
+            parent.Paint += PaintEdge;
+            control.SizeChanged += UpdateClip;
+            control.LocationChanged += UpdateClip;
+            control.BackColorChanged += UpdateClip;
+            control.Disposed += delegate { parent.Paint -= PaintEdge; };
+            UpdateClip(control, EventArgs.Empty);
+        }
+
+        private static GraphicsPath Outline(Size size, int radius, float inset)
+        {
+            var path = new GraphicsPath();
+            float width = size.Width - 2 * inset;
+            float height = size.Height - 2 * inset;
+            float d = Math.Min(2 * (radius - inset), Math.Min(width, height));
+            if (d <= 0) return path;
+            float right = inset + width - d, bottom = inset + height - d;
+            path.AddArc(inset, inset, d, d, 180, 90);
+            path.AddArc(right, inset, d, d, 270, 90);
+            path.AddArc(right, bottom, d, d, 0, 90);
+            path.AddArc(inset, bottom, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+}

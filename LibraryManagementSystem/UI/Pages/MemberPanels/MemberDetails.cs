@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+
+namespace LibraryManagementSystem.UI.Pages.MemberPanels
+{
+    // Presentation data supplied by the members page's caller.
+    public sealed class MemberDetails
+    {
+        public string MemberId { get; set; }
+        public string CardNumber { get; set; }
+        public string FullName { get; set; }
+        public string MemberType { get; set; }
+        public string Status { get; set; }
+        public string Email { get; set; }
+        public string ContactNumber { get; set; }
+        public string Address { get; set; }
+        public string Registered { get; set; }
+        public string Expires { get; set; }
+        public string Standing { get; set; }
+        public bool CheckoutRestricted { get; set; }
+        public List<MemberLoan> BorrowingHistory { get; } = new List<MemberLoan>();
+        public List<MemberLoan> OverdueLoans { get; } = new List<MemberLoan>();
+        public string DisplayName => string.IsNullOrEmpty(MemberId) ? FullName ?? "" :
+            string.IsNullOrEmpty(FullName) ? MemberId : MemberId + " · " + FullName;
+    }
+
+    public sealed class MemberLoan
+    {
+        public string Title { get; set; }
+        public string Accession { get; set; }
+        public string CheckedOut { get; set; }
+        public string DueDate { get; set; }
+    }
+}

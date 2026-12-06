@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{7D3563CC-8BE6-45CA-BCE5-4FFEA76AE43C}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>LibraryManagementSystem</RootNamespace>
+    <AssemblyName>LibraryManagementSystem</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsFormsIntegration" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="UI\Authentication\LoginFieldsWindow.cs" />
+    <Compile Include="UI\Pages\CatalogPanels\CatalogButtonAppearance.cs" />
+    <Compile Include="UI\RoundedCorners.cs" />
+    <EmbeddedResource Include="UI\Pages\Circulation.resx">
+      <DependentUpon>Circulation.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\CirculationPanels\CheckoutView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CirculationPanels\CheckoutView.Designer.cs">
+      <DependentUpon>CheckoutView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CirculationPanels\ReturnView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CirculationPanels\ReturnView.Designer.cs">
+      <DependentUpon>ReturnView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CirculationPanels\RenewView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CirculationPanels\RenewView.Designer.cs">
+      <DependentUpon>RenewView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\CirculationDialogShape.cs" />
+    <Compile Include="UI\Dialogs\BorrowingSlip.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\BorrowingSlip.Designer.cs">
+      <DependentUpon>BorrowingSlip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="UI\Authentication\LoginForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Authentication\LoginForm.Designer.cs">
+      <DependentUpon>LoginForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmPayment.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmPayment.Designer.cs">
+      <DependentUpon>ConfirmPayment.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmReservation.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmReservation.Designer.cs">
+      <DependentUpon>ConfirmReservation.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmReturn.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmReturn.Designer.cs">
+      <DependentUpon>ConfirmReturn.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Menus\LibrarianMenu.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Menus\LibrarianMenu.Designer.cs">
+      <DependentUpon>LibrarianMenu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Menus\MemberMenu.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Menus\MemberMenu.Designer.cs">
+      <DependentUpon>MemberMenu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Menus\StaffMenu.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Menus\StaffMenu.Designer.cs">
+      <DependentUpon>StaffMenu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\AddUserAccountDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\AddUserAccountDialog.Designer.cs">
+      <DependentUpon>AddUserAccountDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\AdministrationPanels\UserAccountsView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\AdministrationPanels\UserAccountsView.Designer.cs">
+      <DependentUpon>UserAccountsView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\AdministrationPanels\BorrowingRulesView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\AdministrationPanels\BorrowingRulesView.Designer.cs">
+      <DependentUpon>BorrowingRulesView.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\Administration.resx">
+      <DependentUpon>Administration.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\Administration.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Administration.Designer.cs">
+      <DependentUpon>Administration.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\Circulation.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Circulation.Designer.cs">
+      <DependentUpon>Circulation.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\Dashboard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Dashboard.Designer.cs">
+      <DependentUpon>Dashboard.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\Inventory.resx">
+      <DependentUpon>Inventory.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\Fines.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Fines.Designer.cs">
+      <DependentUpon>Fines.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\Fines.resx">
+      <DependentUpon>Fines.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\FineCharge.cs" />
+    <Compile Include="UI\Dialogs\WaiveFineDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\WaiveFineDialog.Designer.cs">
+      <DependentUpon>WaiveFineDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\Inventory.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Inventory.Designer.cs">
+      <DependentUpon>Inventory.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberDetails.cs" />
+    <EmbeddedResource Include="UI\Pages\Member.resx">
+      <DependentUpon>Member.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\MemberPanels\MemberDirectoryView.Designer.cs">
+      <DependentUpon>MemberDirectoryView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberDirectoryView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberRecordView.Designer.cs">
+      <DependentUpon>MemberRecordView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberRecordView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\OverdueAccountView.Designer.cs">
+      <DependentUpon>OverdueAccountView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\OverdueAccountView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberRegistrationView.Designer.cs">
+      <DependentUpon>MemberRegistrationView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\MemberRegistrationView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\EditMemberView.Designer.cs">
+      <DependentUpon>EditMemberView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberPanels\EditMemberView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\MemberLoginDialog.Designer.cs">
+      <DependentUpon>MemberLoginDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\MemberLoginDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\Catalog.resx">
+      <DependentUpon>Catalog.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogListView.Designer.cs">
+      <DependentUpon>CatalogListView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogListView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogSearchView.Designer.cs">
+      <DependentUpon>CatalogSearchView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogSearchView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\EditTitleView.Designer.cs">
+      <DependentUpon>EditTitleView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\EditTitleView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\NewTitleView.Designer.cs">
+      <DependentUpon>NewTitleView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\NewTitleView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\TitleDetailsView.Designer.cs">
+      <DependentUpon>TitleDetailsView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\TitleDetailsView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CopyAddedView.Designer.cs">
+      <DependentUpon>CopyAddedView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CopyAddedView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\ImportTitlesView.Designer.cs">
+      <DependentUpon>ImportTitlesView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\ImportTitlesView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogFiltersView.Designer.cs">
+      <DependentUpon>CatalogFiltersView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogFiltersView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\TitleArchivedView.Designer.cs">
+      <DependentUpon>TitleArchivedView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\TitleArchivedView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\AddCopyDialog.Designer.cs">
+      <DependentUpon>AddCopyDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\AddCopyDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\ArchiveTitleDialog.Designer.cs">
+      <DependentUpon>ArchiveTitleDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\ArchiveTitleDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\ArchivedTitlesView.Designer.cs">
+      <DependentUpon>ArchivedTitlesView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\ArchivedTitlesView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\RestoreTitleDialog.Designer.cs">
+      <DependentUpon>RestoreTitleDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dialogs\RestoreTitleDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Catalog.Designer.cs">
+      <DependentUpon>Catalog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\CatalogPanels\CatalogTitle.cs">
+    </Compile>
+    <Compile Include="UI\Pages\Catalog.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Member.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Member.Designer.cs">
+      <DependentUpon>Member.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\MyAccount.resx">
+      <DependentUpon>MyAccount.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\MyAccountPanels\BorrowingHistoryView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\BorrowingHistoryView.Designer.cs">
+      <DependentUpon>BorrowingHistoryView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MemberFinesView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MemberFinesView.Designer.cs">
+      <DependentUpon>MemberFinesView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MyReservationsView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MyReservationsView.Designer.cs">
+      <DependentUpon>MyReservationsView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MemberCatalogSearchView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccountPanels\MemberCatalogSearchView.Designer.cs">
+      <DependentUpon>MemberCatalogSearchView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccount.MemberCatalog.cs">
+      <DependentUpon>MyAccount.cs</DependentUpon>
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberReservationConfirmedView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberReservationConfirmedView.Designer.cs">
+      <DependentUpon>MemberReservationConfirmedView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberReservationView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberReservationView.Designer.cs">
+      <DependentUpon>MemberReservationView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberTitleDetailsView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MemberCatalogPanels\MemberTitleDetailsView.Designer.cs">
+      <DependentUpon>MemberTitleDetailsView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccount.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\MyAccount.Designer.cs">
+      <DependentUpon>MyAccount.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\CirculationReportView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\CirculationReportView.Designer.cs">
+      <DependentUpon>CirculationReportView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\MemberReportView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\MemberReportView.Designer.cs">
+      <DependentUpon>MemberReportView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\CollectionReportView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\CollectionReportView.Designer.cs">
+      <DependentUpon>CollectionReportView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\StatisticsReportView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\ReportPanels\StatisticsReportView.Designer.cs">
+      <DependentUpon>StatisticsReportView.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="UI\Pages\Reports.resx">
+      <DependentUpon>Reports.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="UI\Pages\Reports.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Pages\Reports.Designer.cs">
+      <DependentUpon>Reports.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="UI\MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\Menus\MemberMenu.resx">
+      <DependentUpon>MemberMenu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\Menus\StaffMenu.resx">
+      <DependentUpon>StaffMenu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\Menus\LibrarianMenu.resx">
+      <DependentUpon>LibrarianMenu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\Pages\Dashboard.resx">
+      <DependentUpon>Dashboard.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\font\Geist-Bold.ttf" />
+    <None Include="Assets\font\Geist-Medium.ttf" />
+    <None Include="Assets\font\Geist-Regular.ttf" />
+    <None Include="Assets\font\Geist-SemiBold.ttf" />
+    <None Include="Assets\font\Poppins-Black.ttf" />
+    <Content Include="Assets\background\background.png" />
+    <Content Include="Assets\icons\email.svg" />
+    <Content Include="Assets\icons\hide.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\icons\notif-click-red.svg" />
+    <Content Include="Assets\icons\notif-default-red.svg" />
+    <Content Include="Assets\icons\Notification-Click.svg" />
+    <Content Include="Assets\icons\notification-default.svg" />
+    <Content Include="Assets\icons\open.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\logo\LibrarianIllustration.svg" />
+    <Content Include="Assets\logo\UmLogo.svg" />
+    <EmbeddedResource Include="UI\Authentication\LoginForm.resx">
+      <DependentUpon>LoginForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\logo\mark.png">
+      <LogicalName>mark.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\logo\heading.png">
+      <LogicalName>heading.png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Data\" />
+    <Folder Include="Models\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
