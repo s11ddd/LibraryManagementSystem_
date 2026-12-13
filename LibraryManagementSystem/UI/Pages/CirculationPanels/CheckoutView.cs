@@ -31,24 +31,52 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             scanAnother.Click += delegate { ResetCheckout(); };
             next.Click += delegate { ResetCheckout(); };
             checkoutDate.ReadOnly = dueDate.ReadOnly = true;
-            memberId.TextChanged += delegate { ClearPreview(); };
-            accession.TextChanged += delegate { ClearPreview(); };
-            accession.Leave += delegate {
-                if (accession.TextLength > 0 && memberId.TextLength > 0)
-                    Preview();
+            confirmCheckout.Enabled = false;
+            memberId.TextChanged += delegate {
+                borrower = null;
+                memberLookupComplete = false;
+                lookedUpCard = null;
+                accession.Clear();
+                ClearBookPreview();
+                eligibility.Text = "";
             };
+            memberId.Enter += delegate { memberLookupComplete = false; };
+            memberId.Leave += delegate { if (memberId.TextLength > 0) IdentifyMember(); };
+            memberId.KeyDown += (s,e) => {
+                if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; IdentifyMember(); }
+            };
+            accession.TextChanged += delegate {
+                bookLookupComplete = false;
+                lookedUpAccession = null;
+                ClearBookPreview();
+                ShowBorrower();
+            };
+            accession.Enter += delegate { bookLookupComplete = false; };
+            accession.Leave += delegate { if (accession.TextLength > 0) Preview(); };
             accession.KeyDown += (s,e) => {
                 if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress=true; Preview(); }
             };
             confirmCheckout.Click += delegate {
-                if (memberId.TextLength == 0) { memberId.Focus(); return; }
-                if (accession.TextLength == 0) { accession.Focus(); return; }
+                if (!bookValid || borrower?.Eligible != true ||
+                    lookedUpCard != memberId.Text.Trim() || lookedUpAccession != accession.Text.Trim()) return;
                 string copy = string.IsNullOrWhiteSpace(CurrentTitle) ? accession.Text : $"{CurrentTitle} ({accession.Text})";
                 string due = dueDate.TextLength == 0 ? "" : "\nDue date: " + dueDate.Text;
                 if (!Dialogs.ConfirmationDialog.Ask(this, "Confirm checkout",
                     $"Check out {copy} to {memberId.Text}?{due}", "Check out")) return;
-                DisplayLoan(service.Checkout(memberId.Text.Trim(),accession.Text.Trim(),true));
-                ShowReceipt();
+                try
+                {
+                    DisplayLoan(service.Checkout(memberId.Text.Trim(),accession.Text.Trim(),true));
+                    ShowReceipt();
+                }
+                catch (LibraryException error)
+                {
+                    ClearBookPreview();
+                    bookLookupComplete = false;
+                    lookedUpAccession = null;
+                    memberLookupComplete = false;
+                    IdentifyMember(false);
+                    if (borrower?.Eligible == true) ShowBorrower(error.Message);
+                }
             };
             print.Click += delegate {
                 using (var dialog = new Dialogs.BorrowingSlip())
@@ -64,21 +92,73 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         internal bool HasChanges => !receiptPanel.Visible && !blockedLoans.Visible &&
             (memberId.TextLength + accession.TextLength + checkoutDate.TextLength + dueDate.TextLength > 0);
         private readonly Services.ICirculationService service = Services.App.Circulation;
+        private BorrowerPreview borrower;
+        private string lookedUpCard;
+        private string lookedUpAccession;
+        private bool memberLookupComplete;
+        private bool bookLookupComplete;
+        private bool bookValid;
 
         private string CurrentTitle => copies.Rows.Count == 0 ? "" : Convert.ToString(copies.Rows[0].Cells["Title"].Value);
 
-        private void ClearPreview()
+        private void ClearBookPreview()
         {
             copies.Rows.Clear();
             checkoutDate.Clear();
             dueDate.Clear();
-            eligibility.Text = "";
+            bookValid = false;
+            confirmCheckout.Enabled = false;
+        }
+
+        private void ShowBorrower(string copyIssue = null)
+        {
+            if (borrower == null) return;
+            string state = borrower.Restriction ?? "Eligible";
+            string count = $"{borrower.Borrowed} of {borrower.MaximumBooks} books borrowed";
+            eligibility.Text = $"{borrower.FullName} · {borrower.MemberType} · {borrower.Status}\n" +
+                state + " · " + count + (copyIssue == null ? "" : " · " + copyIssue);
+        }
+
+        private void IdentifyMember(bool focusCopy = true)
+        {
+            string card = memberId.Text.Trim();
+            if (card.Length == 0) return;
+            if (!memberLookupComplete || lookedUpCard != card)
+            {
+                lookedUpCard = card;
+                memberLookupComplete = true;
+                ClearBookPreview();
+                try
+                {
+                    borrower = service.LookupBorrower(card);
+                    eligibility.Text = borrower == null ? "Member ID not found" : "";
+                    ShowBorrower();
+                }
+                catch (LibraryException error)
+                {
+                    borrower = null;
+                    eligibility.Text = error.Message;
+                }
+            }
+            if (focusCopy && borrower?.Eligible == true) accession.Focus();
         }
 
         private void Preview()
         {
-            try { DisplayLoan(service.Checkout(memberId.Text.Trim(),accession.Text.Trim(),false)); }
-            catch (LibraryException e) { eligibility.Text = e.Message; }
+            if (!memberLookupComplete || lookedUpCard != memberId.Text.Trim()) IdentifyMember(false);
+            if (borrower?.Eligible != true || accession.TextLength == 0) return;
+            string number = accession.Text.Trim();
+            if (bookLookupComplete && lookedUpAccession == number) return;
+            lookedUpAccession = number;
+            bookLookupComplete = true;
+            try { DisplayLoan(service.Checkout(memberId.Text.Trim(),number,false)); }
+            catch (LibraryException e)
+            {
+                ClearBookPreview();
+                memberLookupComplete = false;
+                IdentifyMember(false);
+                if (borrower?.Eligible == true) ShowBorrower(e.Message);
+            }
         }
 
         private void DisplayLoan(Loan loan)
@@ -87,7 +167,9 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             copies.Rows.Add(loan.Title,loan.Shelf,loan.Id==0 ? "Available" : "Borrowed");
             checkoutDate.Text = loan.Today.ToString("yyyy-MM-dd");
             dueDate.Text = loan.Due.ToString("yyyy-MM-dd");
-            eligibility.Text = "Eligible";
+            bookValid = true;
+            confirmCheckout.Enabled = borrower?.Eligible == true;
+            ShowBorrower();
         }
 
         internal void SetMember(MemberDetails member, bool blocked)
@@ -95,6 +177,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             memberId.Text = member.MemberId;
             blockedLoans.DataSource = member.OverdueLoans;
             ShowBlocked(blocked);
+            if (!blocked) IdentifyMember();
         }
 
         internal void ResetCheckout()

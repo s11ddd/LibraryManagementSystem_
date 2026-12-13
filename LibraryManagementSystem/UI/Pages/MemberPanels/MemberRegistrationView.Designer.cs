@@ -16,7 +16,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             this.row0Cell1 = new Panel();
             this.memberTypeLabel = new Label();
             this.memberTypeBox = new Panel();
-            this.memberType = new TextBox();
+            this.memberType = new ComboBox();
             this.row1 = new TableLayoutPanel();
             this.row1Cell0 = new Panel();
             this.fullNameLabel = new Label();
@@ -106,14 +106,15 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             this.memberTypeBox.Size = new Size(342, 38);
             this.memberTypeBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.memberTypeBox.BackColor = Color.FromArgb(255, 253, 250);
+            this.memberTypeBox.Padding = new Padding(8, 6, 8, 0);
             this.memberType.Name = "memberType";
-            this.memberType.Location = new Point(9, 10);
-            this.memberType.Size = new Size(324, 19);
-            this.memberType.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            this.memberType.Location = new Point(8, 6);
+            this.memberType.Size = new Size(326, 20);
             this.memberType.Font = new Font("Geist", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
-            this.memberType.BorderStyle = BorderStyle.None;
+            this.memberType.Dock = DockStyle.Top;
             this.memberType.BackColor = Color.FromArgb(255, 253, 250);
-            this.memberType.ReadOnly = false;
+            this.memberType.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.memberType.FlatStyle = FlatStyle.Flat;
             this.row1.Name = "row1";
             this.row1.Location = new Point(0, 75);
             this.row1.Size = new Size(700, 62);
@@ -399,7 +400,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
         private Panel row0Cell1;
         private Label memberTypeLabel;
         private Panel memberTypeBox;
-        private TextBox memberType;
+        private ComboBox memberType;
         private TableLayoutPanel row1;
         private Panel row1Cell0;
         private Label fullNameLabel;

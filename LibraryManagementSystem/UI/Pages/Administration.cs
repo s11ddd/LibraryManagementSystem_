@@ -57,7 +57,7 @@ namespace LibraryManagementSystem.UI.Pages
             EditSnapshot.WatchSelection(accounts.accountsGrid, () => AccountChanged, LoadSelection);
             accounts.addButton.Click += AddAccount;
             accounts.saveButton.Click += SaveAccount;
-            accounts.roleField.Items.AddRange(new object[] { "Library Staff", "Librarian", "Library Member" });
+            accounts.roleField.Items.AddRange(new object[] { "Library Staff", "Librarian" });
             LoadSelection();
         }
 
