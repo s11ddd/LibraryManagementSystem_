@@ -102,7 +102,7 @@ namespace LibraryManagementSystem.UI.Authentication
             return toggle;
         }
 
-        internal void ShowSignInError(string message = "Check your email and password, then try again.")
+        internal void ShowSignInError(string message = "Check your username and password, then try again.")
         {
             feedback.Text = message;
         }
@@ -164,10 +164,10 @@ namespace LibraryManagementSystem.UI.Authentication
             return new ControlTemplate(typeof(Button)) { VisualTree = border };
         }
 
-        private static Canvas Eye(string name)
+        internal static Canvas Eye(string name)
         {
             var icon = new Canvas { Width = 24, Height = 24, IsHitTestVisible = false };
-            var svg = XElement.Load(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "icons", name + ".svg"));
+            var svg = XElement.Load(Path.Combine(Path.GetDirectoryName(typeof(LoginFieldsWindow).Assembly.Location), "Assets", "icons", name + ".svg"));
             foreach (var path in svg.Descendants(svg.Name.Namespace + "path"))
                 icon.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse((string)path.Attribute("d")),
                     Stroke = Brushes.White, StrokeThickness = 2, Opacity = .8, StrokeStartLineCap = PenLineCap.Round,

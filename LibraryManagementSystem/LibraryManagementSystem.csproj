@@ -52,6 +52,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="UI\Dialogs\PasswordVisibility.cs" />
     <Compile Include="UI\Authentication\LoginFieldsWindow.cs" />
     <Compile Include="UI\Pages\CatalogPanels\CatalogButtonAppearance.cs" />
     <Compile Include="UI\RoundedCorners.cs" />

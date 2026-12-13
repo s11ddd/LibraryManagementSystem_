@@ -5,6 +5,8 @@ namespace LibraryManagementSystem.UI.Dialogs
 {
     partial class AddUserAccountDialog
     {
+        private Button togglePassword;
+
         private void InitializeComponent()
         {
             this.fields89 = new TableLayoutPanel();
@@ -21,7 +23,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.RoleCell = new Panel();
             this.RoleLabel = new Label();
             this.RoleBox = new Panel();
-            this.RoleField = new TextBox();
+            this.RoleField = new ComboBox();
             this.fields306 = new TableLayoutPanel();
             this.StatusCell = new Panel();
             this.StatusLabel = new Label();
@@ -94,7 +96,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.TemporaryPasswordBox.Size = new Size(303, 38);
             this.TemporaryPasswordBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.TemporaryPasswordBox.BackColor = Color.FromArgb(255, 253, 250);
-            this.TemporaryPasswordBox.Padding = new Padding(9, 9, 9, 0);
+            this.TemporaryPasswordBox.Padding = new Padding(9, 9, 43, 0);
             this.TemporaryPasswordField.Name = "TemporaryPasswordField";
             this.TemporaryPasswordField.Location = new Point(9, 9);
             this.TemporaryPasswordField.Size = new Size(285, 20);
@@ -126,14 +128,15 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.RoleBox.Size = new Size(303, 38);
             this.RoleBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.RoleBox.BackColor = Color.FromArgb(255, 253, 250);
-            this.RoleBox.Padding = new Padding(9, 9, 9, 0);
+            this.RoleBox.Padding = new Padding(8, 6, 8, 0);
             this.RoleField.Name = "RoleField";
             this.RoleField.Location = new Point(9, 9);
             this.RoleField.Size = new Size(285, 20);
             this.RoleField.Font = new Font("Geist", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.RoleField.Dock = DockStyle.Top;
             this.RoleField.BackColor = Color.FromArgb(255, 253, 250);
-            this.RoleField.BorderStyle = BorderStyle.None;
+            this.RoleField.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.RoleField.FlatStyle = FlatStyle.Flat;
             this.fields306.Name = "fields306";
             this.fields306.Location = new Point(21, 306);
             this.fields306.Size = new Size(303, 60);
@@ -166,6 +169,9 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.StatusField.Dock = DockStyle.Top;
             this.StatusField.BackColor = Color.FromArgb(255, 253, 250);
             this.StatusField.BorderStyle = BorderStyle.None;
+            this.StatusField.ReadOnly = true;
+            this.StatusField.TabStop = false;
+            this.StatusField.Text = "Active";
             this.actions.Name = "actions";
             this.actions.Location = new Point(21, 378);
             this.actions.Size = new Size(306, 35);
@@ -221,6 +227,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.close.FlatAppearance.BorderSize = 0;
             this.close.DialogResult = DialogResult.Cancel;
             this.close.Font = new Font("Geist", 18F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.TemporaryPasswordField.ReadOnly = true;
             this.TemporaryPasswordField.UseSystemPasswordChar = true;
             this.AcceptButton = this.createAccount;
             this.CancelButton = this.cancelAction;
@@ -235,6 +242,16 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.fields161.Controls.Add(this.TemporaryPasswordCell);
             this.TemporaryPasswordCell.Controls.Add(this.TemporaryPasswordLabel);
             this.TemporaryPasswordCell.Controls.Add(this.TemporaryPasswordBox);
+            this.togglePassword = new Button();
+            this.togglePassword.Name = "togglePassword";
+            this.togglePassword.Location = new Point(265, 5);
+            this.togglePassword.Size = new Size(28, 28);
+            this.togglePassword.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.togglePassword.FlatStyle = FlatStyle.Flat;
+            this.togglePassword.FlatAppearance.BorderSize = 0;
+            this.togglePassword.Cursor = Cursors.Hand;
+            this.togglePassword.AccessibleName = "Show temporary password";
+            this.TemporaryPasswordBox.Controls.Add(this.togglePassword);
             this.TemporaryPasswordBox.Controls.Add(this.TemporaryPasswordField);
             this.Controls.Add(this.fields234);
             this.fields234.Controls.Add(this.RoleCell);
@@ -273,12 +290,12 @@ namespace LibraryManagementSystem.UI.Dialogs
         private Panel RoleCell;
         internal Label RoleLabel;
         private Panel RoleBox;
-        internal TextBox RoleField;
+        internal ComboBox RoleField;
         private TableLayoutPanel fields306;
         private Panel StatusCell;
         internal Label StatusLabel;
         private Panel StatusBox;
-        internal TextBox StatusField;
+        private TextBox StatusField;
         private FlowLayoutPanel actions;
         internal Button cancelAction;
         internal Button createAccount;

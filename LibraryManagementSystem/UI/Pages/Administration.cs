@@ -29,6 +29,7 @@ namespace LibraryManagementSystem.UI.Pages
             accounts.accountsGrid.SelectionChanged += delegate { LoadSelection(); };
             accounts.addButton.Click += AddAccount;
             accounts.saveButton.Click += SaveAccount;
+            accounts.roleField.Items.AddRange(new object[] { "Library Staff", "Librarian", "Library Member" });
             LoadSelection();
         }
 
@@ -87,18 +88,19 @@ namespace LibraryManagementSystem.UI.Pages
             ShowPanel(rules, type + " borrowing rules saved");
         }
 
-        private void Prompt(Control panel, TextBox field, string message)
+        private void Prompt(Control panel, Control field, string message)
         {
             ShowPanel(panel, message);
             field.Focus();
-            field.SelectAll();
+            if (field is TextBox text) text.SelectAll();
+            if (field is ComboBox list) list.DroppedDown = true;
         }
 
         private void LoadSelection()
         {
             var row = accounts.accountsGrid.CurrentRow;
             accounts.usernameField.Text = Convert.ToString(row?.Cells[0].Value);
-            accounts.roleField.Text = Convert.ToString(row?.Cells[1].Value);
+            accounts.roleField.SelectedItem = row?.Cells[1].Value;
             accounts.saveButton.Enabled = row != null;
         }
 
@@ -116,7 +118,7 @@ namespace LibraryManagementSystem.UI.Pages
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 string name = dialog.UsernameField.Text.Trim();
                 string role = dialog.RoleField.Text.Trim();
-                string status = dialog.StatusField.Text.Trim();
+                string status = "Active";
                 string password = dialog.TemporaryPasswordField.Text;
                 var host = FindForm();
                 host.Enabled = false;
