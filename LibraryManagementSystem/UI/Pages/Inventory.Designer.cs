@@ -214,6 +214,9 @@ namespace LibraryManagementSystem.UI.Pages
             this.copiesGrid.MultiSelect = false;
             this.copiesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.copiesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.copiesGrid.AllowUserToResizeColumns = false;
+            this.copiesGrid.AllowUserToOrderColumns = false;
+            this.copiesGrid.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.copiesGrid.EnableHeadersVisualStyles = false;
             this.copiesGrid.BorderStyle = BorderStyle.None;
             this.copiesGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
@@ -231,12 +234,15 @@ namespace LibraryManagementSystem.UI.Pages
             this.copiesGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Geist SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.copiesGrid.DefaultCellStyle.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.accessionColumn.HeaderText = "Accession";
+            this.accessionColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.accessionColumn.FillWeight = 25F;
             this.copiesGrid.Columns.Add(this.accessionColumn);
             this.titleColumn.HeaderText = "Title";
+            this.titleColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.titleColumn.FillWeight = 40F;
             this.copiesGrid.Columns.Add(this.titleColumn);
             this.shelfColumn.HeaderText = "Current shelf";
+            this.shelfColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.shelfColumn.FillWeight = 35F;
             this.copiesGrid.Columns.Add(this.shelfColumn);
             this.actions.Name = "actions";

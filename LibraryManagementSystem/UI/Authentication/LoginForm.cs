@@ -62,7 +62,7 @@ namespace LibraryManagementSystem.UI.Authentication
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit);
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, false);
             fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();

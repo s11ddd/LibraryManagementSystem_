@@ -265,6 +265,9 @@
             this.loanTable.MultiSelect = false;
             this.loanTable.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.loanTable.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.loanTable.AllowUserToResizeColumns = false;
+            this.loanTable.AllowUserToOrderColumns = false;
+            this.loanTable.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.loanTable.EnableHeadersVisualStyles = false;
             this.loanTable.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.loanTable.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
@@ -282,10 +285,13 @@
             this.loanTable.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(247, 237, 228);
             this.loanTable.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Geist SemiBold", 9F);
             this.memberColumn.HeaderText = "Member";
+            this.memberColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.memberColumn.FillWeight = 24F;
             this.titleColumn.HeaderText = "Title";
+            this.titleColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.titleColumn.FillWeight = 48F;
             this.dateColumn.HeaderText = "Due date";
+            this.dateColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.dateColumn.FillWeight = 28F;
             this.loanTable.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.memberColumn, this.titleColumn, this.dateColumn });
             this.circulationButton.Name = "circulationButton";

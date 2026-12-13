@@ -96,6 +96,9 @@ namespace LibraryManagementSystem.UI.Pages.ReportPanels
             this.results.MultiSelect = false;
             this.results.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.results.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.results.AllowUserToResizeColumns = false;
+            this.results.AllowUserToOrderColumns = false;
+            this.results.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.results.EnableHeadersVisualStyles = false;
             this.results.BorderStyle = BorderStyle.None;
             this.results.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
@@ -113,12 +116,15 @@ namespace LibraryManagementSystem.UI.Pages.ReportPanels
             this.results.ColumnHeadersDefaultCellStyle.Font = new Font("Geist SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.results.DefaultCellStyle.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.firstColumn.HeaderText = "Member";
+            this.firstColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.firstColumn.FillWeight = 289F;
             this.results.Columns.Add(this.firstColumn);
             this.secondColumn.HeaderText = "Type";
+            this.secondColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.secondColumn.FillWeight = 166F;
             this.results.Columns.Add(this.secondColumn);
             this.thirdColumn.HeaderText = "Status";
+            this.thirdColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.thirdColumn.FillWeight = 234F;
             this.results.Columns.Add(this.thirdColumn);
             this.generate.Name = "generate";
