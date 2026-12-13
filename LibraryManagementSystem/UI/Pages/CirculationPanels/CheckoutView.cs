@@ -23,12 +23,19 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             receiptPanel.Hide();
             blockedLoans.Hide();
             scanAnother.Hide();
-            clear.Click += delegate { ResetCheckout(); };
+            clear.Click += delegate {
+                if (!HasChanges || Dialogs.ConfirmationDialog.Ask(this, "Clear checkout",
+                    "Discard the current checkout details?", "Clear checkout")) ResetCheckout();
+            };
             scanAnother.Click += delegate { ResetCheckout(); };
             next.Click += delegate { ResetCheckout(); };
             confirmCheckout.Click += delegate {
                 if (memberId.TextLength == 0) { memberId.Focus(); return; }
                 if (accession.TextLength == 0) { accession.Focus(); return; }
+                string copy = string.IsNullOrWhiteSpace(CurrentTitle) ? accession.Text : $"{CurrentTitle} ({accession.Text})";
+                string due = dueDate.TextLength == 0 ? "" : "\nDue date: " + dueDate.Text;
+                if (!Dialogs.ConfirmationDialog.Ask(this, "Confirm checkout",
+                    $"Check out {copy} to {memberId.Text}?{due}", "Check out")) return;
                 ShowReceipt();
             };
             print.Click += delegate {
@@ -41,6 +48,9 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         }
 
         internal event Action<string, bool> LayoutRequested;
+
+        internal bool HasChanges => !receiptPanel.Visible && !blockedLoans.Visible &&
+            (memberId.TextLength + accession.TextLength + checkoutDate.TextLength + dueDate.TextLength > 0);
 
         private string CurrentTitle => copies.Rows.Count == 0 ? "" : Convert.ToString(copies.Rows[0].Cells["Title"].Value);
 

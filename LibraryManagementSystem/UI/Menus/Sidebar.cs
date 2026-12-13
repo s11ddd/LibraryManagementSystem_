@@ -13,11 +13,7 @@ namespace LibraryManagementSystem.UI.Menus
             {
                 var owner = menu.FindForm();
                 if (owner == null) return;
-                using (var dialog = new Dialogs.ConfirmSignOutDialog())
-                {
-                    if (DialogBackdrop.Show(menu, dialog.ShowDialog) == DialogResult.OK)
-                        owner.Close();
-                }
+                if (owner is MainForm main) main.RequestSignOut();
             };
 
             foreach (var button in menu.Controls.OfType<Button>())

@@ -24,14 +24,22 @@ namespace LibraryManagementSystem.UI.Pages
                 registration.Display(new MemberDetails());
                 ShowPanel(registration, "Register member");
             };
-            registration.CancelRequested += ShowDirectory;
+            registration.CancelRequested += delegate {
+                if (!HasChanges || Dialogs.ConfirmationDialog.Ask(this, "Discard registration",
+                    "Discard the information entered for this member?", "Discard registration")) ShowDirectory();
+            };
             registration.SaveRequested += PreviewRegistration;
             record.EditRequested += delegate {
                 editor.Display(selected);
                 ShowPanel(editor, "Edit member");
             };
-            editor.CancelRequested += delegate { OpenRecord(selected); };
+            editor.CancelRequested += delegate {
+                if (!HasChanges || Dialogs.ConfirmationDialog.Ask(this, "Discard member changes",
+                    "Discard your changes to this member?", "Discard changes")) OpenRecord(selected);
+            };
             editor.SaveRequested += delegate {
+                if (HasChanges && !Dialogs.ConfirmationDialog.Ask(this, "Update member",
+                    $"Save changes to {selected.DisplayName}?", "Save changes")) return;
                 editor.CopyTo(selected);
                 OpenRecord(selected);
             };
@@ -57,9 +65,14 @@ namespace LibraryManagementSystem.UI.Pages
 
         private void PreviewRegistration(bool showLogin)
         {
-            selected = new MemberDetails();
-            registration.CopyTo(selected);
-            if (string.IsNullOrWhiteSpace(selected.FullName)) return;
+            var candidate = new MemberDetails();
+            registration.CopyTo(candidate);
+            if (string.IsNullOrWhiteSpace(candidate.FullName)) return;
+            if (!Dialogs.ConfirmationDialog.Ask(this, showLogin ? "Create member login" : "Register member",
+                showLogin ? $"Register {candidate.FullName} and create a login account?" :
+                    $"Register {candidate.FullName} as a library member?",
+                showLogin ? "Register and create login" : "Register member")) return;
+            selected = candidate;
             int number = 1001;
             do { selected.MemberId = "M-" + number++; }
             while (members.Exists(m => m.MemberId == selected.MemberId || m.CardNumber == selected.MemberId)
@@ -94,8 +107,12 @@ namespace LibraryManagementSystem.UI.Pages
             }
         }
 
+        private readonly EditSnapshot edits = new EditSnapshot();
+        internal bool HasChanges => edits.HasChanges;
+
         private void ShowPanel(Control page, string title)
         {
+            edits.Capture(page == editor || page == registration ? page : null);
             heading.Text = title;
             foreach (Control child in workspace.Controls) child.Visible = child == page;
         }

@@ -22,6 +22,9 @@ namespace LibraryManagementSystem.UI.Pages
             renew.Click += delegate { SelectMode(renew, renewView); };
         }
 
+        internal bool HasChanges => checkoutView.Visible && checkoutView.HasChanges;
+        internal void DiscardChanges() => checkoutView.ResetCheckout();
+
         internal FineCharge ReturnCharge => returnView.ReturnCharge;
         public event EventHandler PaymentRequested;
 
@@ -45,6 +48,8 @@ namespace LibraryManagementSystem.UI.Pages
 
         private void SelectMode(Button selected, UserControl view)
         {
+            if (HasChanges && !Dialogs.ConfirmationDialog.Ask(this, "Clear checkout",
+                "Discard the current checkout details?", "Clear checkout")) return;
             foreach (Control child in processPanel.Controls) child.Visible = child == view;
             if (view == checkoutView) checkoutView.ResetCheckout();
             if (view == returnView) returnView.ResetReturn();

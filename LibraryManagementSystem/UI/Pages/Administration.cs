@@ -13,6 +13,23 @@ namespace LibraryManagementSystem.UI.Pages
         private readonly Dictionary<string, string[]> policies = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         private readonly TextBox[] policyFields;
         private string currentType = "";
+        private readonly EditSnapshot accountFields = new EditSnapshot();
+        private bool AccountChanged => accounts.accountsGrid.CurrentRow != null && accountFields.HasChanges;
+        private bool RulesChanged
+        {
+            get
+            {
+                policies.TryGetValue(currentType, out var saved);
+                return policyFields.Where((field, i) => field.Text.Trim() != (saved?[i] ?? "")).Any();
+            }
+        }
+
+        internal bool HasChanges => accounts.Visible ? AccountChanged : RulesChanged;
+        internal void DiscardChanges()
+        {
+            LoadSelection();
+            RestoreRules();
+        }
 
         public Administration()
         {
@@ -21,14 +38,28 @@ namespace LibraryManagementSystem.UI.Pages
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             policyFields = new[] { rules.maximumBooksField, rules.loanDaysField, rules.renewalsField, rules.dailyRateField, rules.maximumFineField, rules.privilegeField, rules.fineLimitField };
-            rules.accountsTab.Click += delegate { ShowPanel(accounts); };
-            accounts.rulesTab.Click += delegate { OpenRules(); };
+            rules.accountsTab.Click += delegate {
+                if (RulesChanged && !EditSnapshot.ConfirmLeave(this)) return;
+                RestoreRules();
+                ShowPanel(accounts);
+            };
+            accounts.rulesTab.Click += delegate {
+                if (AccountChanged && !EditSnapshot.ConfirmLeave(this)) return;
+                LoadSelection();
+                OpenRules();
+            };
             rules.memberTypeField.Leave += delegate {
-                if (!string.Equals(currentType, rules.memberTypeField.Text.Trim(), StringComparison.OrdinalIgnoreCase)) RestoreRules();
+                if (string.Equals(currentType, rules.memberTypeField.Text.Trim(), StringComparison.OrdinalIgnoreCase)) return;
+                if (RulesChanged && !ConfirmDiscardRules()) rules.memberTypeField.Text = currentType;
+                else RestoreRules();
             };
             rules.saveButton.Click += SaveRules;
-            rules.cancelButton.Click += delegate { RestoreRules(); OpenRules(); };
-            accounts.accountsGrid.SelectionChanged += delegate { LoadSelection(); };
+            rules.cancelButton.Click += delegate {
+                if (RulesChanged && !ConfirmDiscardRules()) return;
+                RestoreRules();
+                OpenRules();
+            };
+            EditSnapshot.WatchSelection(accounts.accountsGrid, () => AccountChanged, LoadSelection);
             accounts.addButton.Click += AddAccount;
             accounts.saveButton.Click += SaveAccount;
             accounts.roleField.Items.AddRange(PreviewAccount.Roles);
@@ -55,6 +86,9 @@ namespace LibraryManagementSystem.UI.Pages
             confirmation.Visible = message.Length > 0;
         }
 
+        private bool ConfirmDiscardRules() => ConfirmationDialog.Ask(this, "Discard rule changes",
+            "Discard your unsaved borrowing rules?", "Discard changes");
+
         private void RestoreRules()
         {
             currentType = rules.memberTypeField.Text.Trim();
@@ -77,6 +111,8 @@ namespace LibraryManagementSystem.UI.Pages
                     valid = decimal.TryParse(value, out var amount) && amount >= 0;
                 if (!valid) { Prompt(rules, field, "Check the highlighted borrowing rule."); return; }
             }
+            if (!RulesChanged || !ConfirmationDialog.Ask(this, "Update borrowing rules",
+                $"Apply the borrowing rules for {type} to future loans?", "Update rules")) return;
             currentType = type;
             policies[type] = policyFields.Select(field => field.Text.Trim()).ToArray();
             ShowPanel(rules, type + " borrowing rules saved");
@@ -95,6 +131,7 @@ namespace LibraryManagementSystem.UI.Pages
             accounts.usernameField.Text = Convert.ToString(row?.Cells[0].Value);
             accounts.roleField.SelectedItem = row?.Cells[1].Value;
             accounts.saveButton.Enabled = row != null;
+            accountFields.Capture(accounts);
         }
 
         private bool UsernameTaken(string name, DataGridViewRow except)
@@ -107,6 +144,8 @@ namespace LibraryManagementSystem.UI.Pages
 
         private void AddAccount(object sender, EventArgs e)
         {
+            if (AccountChanged && !EditSnapshot.ConfirmLeave(this)) return;
+            LoadSelection();
             using (var dialog = new AddUserAccountDialog())
             {
                 dialog.UsernameTaken = candidate => UsernameTaken(candidate, null);
@@ -128,6 +167,13 @@ namespace LibraryManagementSystem.UI.Pages
             string role = accounts.roleField.Text.Trim();
             if (name.Length == 0 || UsernameTaken(name, row)) { Prompt(accounts, accounts.usernameField, "Enter a unique username."); return; }
             if (role.Length == 0) { Prompt(accounts, accounts.roleField, "Enter a role."); return; }
+            string oldName = Convert.ToString(row.Cells[0].Value);
+            string oldRole = Convert.ToString(row.Cells[1].Value);
+            if (name == oldName && role == oldRole) return;
+            string message = $"Save changes to {oldName}?";
+            if (name != oldName) message += $"\nNew username: {name}";
+            if (role != oldRole) message += $"\nRole: {oldRole} → {role}";
+            if (!ConfirmationDialog.Ask(this, "Modify account", message, "Save changes")) return;
             if (row.Tag is PreviewAccount account)
             {
                 account.Username = name;
@@ -135,6 +181,7 @@ namespace LibraryManagementSystem.UI.Pages
             }
             row.Cells[0].Value = name;
             row.Cells[1].Value = role;
+            LoadSelection();
             ShowPanel(accounts, "Account " + name + " updated");
         }
     }

@@ -21,13 +21,14 @@ namespace LibraryManagementSystem.UI.Pages
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(verifyButton, 7);
             RoundedCorners.Apply(saveButton, 7);
-            searchField.TextChanged += delegate { RefreshCopies(); };
-            stockFilterField.TextChanged += delegate { RefreshCopies(); };
-            copiesGrid.SelectionChanged += delegate { if (!refreshing) DisplaySelection(); };
+            searchField.TextChanged += FilterChanged;
+            stockFilterField.TextChanged += FilterChanged;
+            EditSnapshot.WatchSelection(copiesGrid, () => !refreshing && HasChanges,
+                () => { if (!refreshing) DisplaySelection(); });
             shelfField.TextChanged += delegate { SetConfirmation(null); };
             statusField.TextChanged += delegate { SetConfirmation(null); };
-            verifyButton.Click += delegate { SaveSelection(); };
-            saveButton.Click += delegate { SaveSelection(); };
+            verifyButton.Click += delegate { SaveSelection(true); };
+            saveButton.Click += delegate { SaveSelection(false); };
         }
 
         public void SetTitles(IEnumerable<CatalogTitle> records)
@@ -66,22 +67,49 @@ namespace LibraryManagementSystem.UI.Pages
             DisplaySelection();
         }
 
+        private CatalogCopy displayed;
+        private string lastSearch = "", lastFilter = "";
+        internal bool HasChanges => displayed != null &&
+            (shelfField.Text != (displayed.Shelf ?? "") || statusField.Text != (displayed.Status ?? ""));
+
+        private void FilterChanged(object sender, EventArgs e)
+        {
+            if (refreshing) return;
+            if (HasChanges && !EditSnapshot.ConfirmLeave(this))
+            {
+                refreshing = true;
+                searchField.Text = lastSearch;
+                stockFilterField.Text = lastFilter;
+                refreshing = false;
+                return;
+            }
+            lastSearch = searchField.Text;
+            lastFilter = stockFilterField.Text;
+            RefreshCopies();
+        }
+
         private void DisplaySelection()
         {
             var copy = copiesGrid.CurrentRow?.Tag as CatalogCopy;
             shelfField.Text = copy?.Shelf ?? "";
             statusField.Text = copy?.Status ?? "";
+            displayed = copy;
             SetConfirmation(null);
         }
 
-        private void SaveSelection()
+        private void SaveSelection(bool verify)
         {
             var copy = copiesGrid.CurrentRow?.Tag as CatalogCopy;
             if (copy == null) { searchField.Focus(); return; }
+            if (!verify && !HasChanges) return;
+            string question = verify ? $"Have you physically checked {copy.Accession}?" : $"Save changes to {copy.Accession}?";
+            string details = $"\nShelf: {shelfField.Text.Trim()}   •   Status: {statusField.Text.Trim()}";
+            if (!Dialogs.ConfirmationDialog.Ask(this, verify ? "Verify stock" : "Update copy",
+                question + details, verify ? "Verify stock" : "Save changes")) return;
             copy.Shelf = shelfField.Text.Trim();
             copy.Status = statusField.Text.Trim();
             RefreshCopies(copy);
-            SetConfirmation(copy.Accession + " verified · Shelf and availability updated");
+            SetConfirmation(copy.Accession + (verify ? " verified · Shelf and availability updated" : " updated"));
         }
 
         private void SetConfirmation(string message)

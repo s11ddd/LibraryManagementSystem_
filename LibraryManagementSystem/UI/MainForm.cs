@@ -79,10 +79,10 @@ namespace LibraryManagementSystem.UI
             }
         }
 
-        private void OpenMembers() { ShowPage(members); members.ShowDirectory(); }
-        private void OpenCatalog() { ShowPage(catalog); catalog.ShowCatalog(); }
-        private void OpenInventory() { ShowPage(inventory); inventory.SetTitles(catalog.InventoryTitles); }
-        private void OpenFines() { ShowPage(fines); fines.OpenLookup(); }
+        private void OpenMembers() { if (ShowPage(members)) members.ShowDirectory(); }
+        private void OpenCatalog() { if (ShowPage(catalog)) catalog.ShowCatalog(); }
+        private void OpenInventory() { if (ShowPage(inventory)) inventory.SetTitles(catalog.InventoryTitles); }
+        private void OpenFines() { if (ShowPage(fines)) fines.OpenLookup(); }
 
         public MainForm()
         {
@@ -90,29 +90,63 @@ namespace LibraryManagementSystem.UI
             menu.DashboardRequested += delegate { ShowPage(dashboard); };
             menu.CirculationRequested += delegate { ShowPage(circulation); };
             dashboard.CirculationRequested += delegate { ShowPage(circulation); };
-            menu.AdministrationRequested += delegate { ShowPage(administration); administration.OpenRules(); };
+            menu.AdministrationRequested += delegate { if (ShowPage(administration)) administration.OpenRules(); };
             menu.ReportsRequested += OpenReports;
             dashboard.ReportsRequested += OpenReports;
             menu.FinesRequested += delegate { OpenFines(); };
-            circulation.PaymentRequested += delegate { ShowPage(fines); fines.OpenCharge(circulation.ReturnCharge); };
+            circulation.PaymentRequested += delegate { if (ShowPage(fines)) fines.OpenCharge(circulation.ReturnCharge); };
             menu.InventoryRequested += delegate { OpenInventory(); };
             menu.CatalogRequested += delegate { OpenCatalog(); };
             menu.MembersRequested += delegate { OpenMembers(); };
             members.CirculationRequested += delegate(Pages.MemberCirculationAction action, Pages.MemberPanels.MemberDetails member)
             {
-                ShowPage(circulation);
-                circulation.OpenForMember(action, member);
+                if (ShowPage(circulation)) circulation.OpenForMember(action, member);
             };
         }
 
         private void OpenReports(object sender, EventArgs e)
         {
-            ShowPage(reports);
-            reports.OpenCirculation();
+            if (ShowPage(reports)) reports.OpenCirculation();
         }
 
-        private void ShowPage(Control selected)
+        private bool HasChanges =>
+            (administration.Visible && administration.HasChanges) ||
+            (members.Visible && members.HasChanges) ||
+            (catalog.Visible && catalog.HasChanges) ||
+            (inventory.Visible && inventory.HasChanges) ||
+            (circulation.Visible && circulation.HasChanges) ||
+            (fines.Visible && fines.HasChanges);
+
+        private bool signingOut;
+
+        internal void RequestSignOut()
         {
+            string message = HasChanges ? "Discard unsaved changes and sign out of your account?" :
+                "Are you sure you want to sign out of your account?";
+            if (!Dialogs.ConfirmationDialog.Ask(this, "Sign out?", message, "Sign out")) return;
+            signingOut = true;
+            Close();
+            signingOut = false;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!signingOut && e.CloseReason == CloseReason.UserClosing && HasChanges &&
+                !Dialogs.ConfirmationDialog.Ask(this, "Exit application",
+                    "Discard unsaved changes and close the application?", "Discard and exit"))
+                e.Cancel = true;
+            base.OnFormClosing(e);
+        }
+
+        private bool ShowPage(Control selected)
+        {
+            if (HasChanges)
+            {
+                if (!EditSnapshot.ConfirmLeave(this)) return false;
+                if (administration.Visible) administration.DiscardChanges();
+                if (circulation.Visible) circulation.DiscardChanges();
+                // The other pages reload their editors when opened.
+            }
             pageHost.SuspendLayout();
             try
             {
@@ -131,9 +165,10 @@ namespace LibraryManagementSystem.UI
                     selected == inventory ? Menus.StaffSection.Inventory :
                     selected == fines ? Menus.StaffSection.Fines : Menus.StaffSection.Circulation;
                 staffMenu.SelectSection(section);
-                return;
+                return true;
             }
             menu.SelectPage(selected == dashboard, selected == circulation, selected == members, selected == catalog, selected == inventory, selected == fines, selected == reports, selected == administration);
+            return true;
         }
 
         private void dashboard_Load(object sender, EventArgs e)

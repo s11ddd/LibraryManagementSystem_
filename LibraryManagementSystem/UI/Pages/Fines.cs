@@ -94,6 +94,8 @@ namespace LibraryManagementSystem.UI.Pages
             recordPayment.Enabled = PaymentAmount(out _) && !string.IsNullOrWhiteSpace(methodField.Text);
         }
 
+        internal bool HasChanges => editRow.Visible && (amountField.TextLength > 0 || methodField.TextLength > 0);
+
         private void RecordPayment()
         {
             if (!PaymentAmount(out decimal amount)) return;

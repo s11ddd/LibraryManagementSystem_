@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Dialogs
 {
-    partial class ConfirmSignOutDialog
+    partial class ConfirmationDialog
     {
         private void InitializeComponent()
         {

@@ -14,6 +14,17 @@ namespace LibraryManagementSystem.UI.Pages
         private CatalogTitle draft;
         private List<CatalogTitle> importPreview = new List<CatalogTitle>();
 
+        private readonly EditSnapshot basicFields = new EditSnapshot();
+        private readonly EditSnapshot extraFields = new EditSnapshot();
+        internal bool HasChanges => draft != null && (basicFields.HasChanges || extraFields.HasChanges ||
+            draft.Copies.Count != (selected?.Copies.Count ?? 0));
+
+        private void CancelDraft()
+        {
+            if (!HasChanges || ConfirmationDialog.Ask(this, "Discard catalog changes",
+                "Discard your unsaved catalog changes?", "Discard changes")) ShowCatalog();
+        }
+
         internal IEnumerable<CatalogTitle> InventoryTitles => titles;
 
         public Catalog()
@@ -49,7 +60,7 @@ namespace LibraryManagementSystem.UI.Pages
             search.SearchButton.Click += delegate { Search("", ""); };
             create.SaveTitleButton.Click += delegate { ReadNew(); SaveDraft(); };
             create.MoreDetailsButton.Click += delegate { ReadNew(); OpenDetails(false); };
-            create.CancelButton.Click += delegate { ShowCatalog(); };
+            create.CancelButton.Click += delegate { CancelDraft(); };
             editor.SaveTitleButton.Click += delegate { ReadEditor(); SaveDraft(); };
             editor.MoreDetailsButton.Click += delegate { ReadEditor(); OpenDetails(false); };
             editor.UploadCoverButton.Click += delegate { ReadEditor(); OpenDetails(true); };
@@ -59,11 +70,13 @@ namespace LibraryManagementSystem.UI.Pages
             copyAdded.UploadCoverButton.Click += delegate { ReadCopyAdded(); OpenDetails(true); };
             copyAdded.AddCopyButton.Click += delegate { ReadCopyAdded(); AddCopy(); };
             details.SaveDetailsButton.Click += delegate { ReadDetails(); SaveDraft(); };
-            details.BackToCatalogButton.Click += delegate { ShowCatalog(); };
+            details.BackToCatalogButton.Click += delegate { CancelDraft(); };
             details.CoverImageField.Click += delegate { ChooseCover(); };
             importView.CSVOrExcelFileField.Click += delegate { ChooseImport(); };
             importView.CancelButton.Click += delegate { ShowCatalog(); };
             importView.ImportTitlesButton.Click += delegate {
+                if (importPreview.Count == 0 || !ConfirmationDialog.Ask(this, "Import titles",
+                    $"Import the titles shown in the preview into the catalog? ({importPreview.Count})", "Import titles")) return;
                 titles.AddRange(importPreview);
                 ShowCatalog();
             };
@@ -117,6 +130,8 @@ namespace LibraryManagementSystem.UI.Pages
         internal void ShowCatalog()
         {
             draft = selected = null;
+            basicFields.Capture(null);
+            extraFields.Capture(null);
             RefreshList();
             ShowPanel(list, "Catalog");
         }
@@ -203,6 +218,7 @@ namespace LibraryManagementSystem.UI.Pages
             create.SubjectField.Text = draft.Category;
             create.PublisherField.Text = draft.Publisher;
             create.PublicationYearField.Text = draft.PublicationYear;
+            basicFields.Capture(create);
             ShowPanel(create, "New catalog title");
         }
 
@@ -234,6 +250,7 @@ namespace LibraryManagementSystem.UI.Pages
             editor.CallNumberField.Text = draft.CallNumber;
             editor.PublisherField.Text = draft.Publisher;
             editor.PublicationYearField.Text = draft.PublicationYear;
+            basicFields.Capture(editor);
             ShowPanel(editor, "Edit catalog title");
         }
 
@@ -283,6 +300,7 @@ namespace LibraryManagementSystem.UI.Pages
             details.CoverImageField.Text = draft.CoverImage;
             details.EbookDownloadURLField.Text = draft.EbookDownloadURL;
             details.CirculationField.Text = draft.Circulation;
+            if (!extraFields.HasChanges) extraFields.Capture(details);
             ShowPanel(details, "Additional title details");
             if (pickCover) ChooseCover();
         }
@@ -307,6 +325,10 @@ namespace LibraryManagementSystem.UI.Pages
                 else { ShowPanel(editor, "Edit catalog title"); editor.TitleField.Focus(); }
                 return;
             }
+            if (selected != null && !HasChanges) { ShowCatalog(); return; }
+            if (!ConfirmationDialog.Ask(this, selected == null ? "Add title" : "Update title",
+                selected == null ? $"Add {draft.Title} to the catalog?" : $"Save changes to {draft.Title}?",
+                selected == null ? "Add title" : "Save changes")) return;
             if (selected == null) titles.Add(draft);
             else titles[titles.IndexOf(selected)] = draft;
             ShowCatalog();
