@@ -46,7 +46,7 @@
             // 
             // email
             // 
-            this.email.AccessibleName = "Email";
+            this.email.AccessibleName = "Email or username";
             this.email.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(122)))), ((int)(((byte)(122)))), ((int)(((byte)(122)))));
             this.email.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.email.Font = new System.Drawing.Font("Geist", 14F);
@@ -145,7 +145,7 @@
             this.emailLabel.Name = "emailLabel";
             this.emailLabel.Size = new System.Drawing.Size(363, 30);
             this.emailLabel.TabIndex = 7;
-            this.emailLabel.Text = "Email";
+            this.emailLabel.Text = "Email or username";
             this.emailLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.emailLabel.Click += new System.EventHandler(this.emailLabel_Click);
             // 

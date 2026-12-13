@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using LibraryManagementSystem.UI.Authentication;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Pages.MemberPanels;
 
@@ -59,10 +60,22 @@ namespace LibraryManagementSystem.UI.Pages
             selected = new MemberDetails();
             registration.CopyTo(selected);
             if (string.IsNullOrWhiteSpace(selected.FullName)) return;
+            int number = 1001;
+            do { selected.MemberId = "M-" + number++; }
+            while (members.Exists(m => m.MemberId == selected.MemberId || m.CardNumber == selected.MemberId)
+                || PreviewAccount.Find(selected.MemberId) != null);
+            selected.CardNumber = selected.MemberId;
             members.Add(selected);
             if (showLogin)
+            {
+                string temporary = PreviewAccount.GeneratePassword();
+                PreviewAccount.Create(selected.CardNumber, PreviewAccount.Member, temporary);
                 using (var dialog = new Dialogs.MemberLoginDialog())
+                {
+                    dialog.SetCredentials(selected.CardNumber, temporary);
                     DialogBackdrop.Show(this, dialog.ShowDialog);
+                }
+            }
             OpenRecord(selected);
         }
 

@@ -16,17 +16,15 @@ namespace LibraryManagementSystem.UI.Authentication
         private const float scale = 1f;
 
         private bool ready;
-        private readonly bool firstSignIn;
-        private byte[] memberSalt;
-        private byte[] memberHash;
+        private readonly PreviewAccount setupAccount;
 
-        public LoginForm() : this(false) { }
+        public LoginForm() : this(null) { }
 
-        private LoginForm(bool firstSignIn)
+        private LoginForm(PreviewAccount account)
         {
             InitializeComponent();
-            this.firstSignIn = firstSignIn;
-            if (firstSignIn)
+            setupAccount = account;
+            if (setupAccount != null)
             {
                 Text = "Choose your password";
                 ClientSize = new Size(854, 536);
@@ -86,26 +84,16 @@ namespace LibraryManagementSystem.UI.Authentication
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit, firstSignIn);
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, setupAccount != null);
             fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();
         }
 
-        private const string TemporaryPassword = "Library123!";
-
-        // Test member only. The database service will own this state after integration.
-        private byte[] MemberPasswordHash(string value)
-        {
-            using (var derive = new System.Security.Cryptography.Rfc2898DeriveBytes(
-                value, memberSalt, 100000, System.Security.Cryptography.HashAlgorithmName.SHA256))
-                return derive.GetBytes(32);
-        }
-
-        private void SetMemberPassword()
+        private void SetInitialPassword()
         {
             string value = fields.NewPassword;
-            if (string.IsNullOrWhiteSpace(value) || value == TemporaryPassword)
+            if (string.IsNullOrWhiteSpace(value) || setupAccount.Matches(value))
             {
                 fields.ShowSignInError("Choose a password different from the temporary password.");
                 return;
@@ -115,49 +103,38 @@ namespace LibraryManagementSystem.UI.Authentication
                 fields.ShowSignInError("The passwords do not match.");
                 return;
             }
-            memberSalt = new byte[16];
-            using (var random = System.Security.Cryptography.RandomNumberGenerator.Create())
-                random.GetBytes(memberSalt);
-            memberHash = MemberPasswordHash(value);
+            setupAccount.SetPassword(value);
             DialogResult = DialogResult.OK;
         }
 
-        private MainForm OpenTestAccount(string emailAddress, string enteredPassword)
+        private MainForm OpenTestAccount(string username, string enteredPassword)
         {
-            if (emailAddress.Equals("member@library.test", StringComparison.OrdinalIgnoreCase))
+            var account = PreviewAccount.Find(username);
+            if (account == null || account.Status != "Active" || !account.Matches(enteredPassword))
+                return null;
+            if (account.RequiresChange)
             {
-                if (memberHash != null)
-                    return System.Linq.Enumerable.SequenceEqual(memberHash, MemberPasswordHash(enteredPassword))
-                        ? MainForm.CreateMemberPreview() : null;
-                if (enteredPassword != TemporaryPassword) return null;
                 fields.ResetSignIn();
                 fields.Hide();
                 mascotWindow.Hide();
                 Hide();
-                using (var setup = new LoginForm(true))
-                {
+                using (var setup = new LoginForm(account))
                     if (setup.ShowDialog(this) != DialogResult.OK) return null;
-                    memberSalt = setup.memberSalt;
-                    memberHash = setup.memberHash;
-                }
-                return MainForm.CreateMemberPreview();
             }
-            if (enteredPassword == TemporaryPassword)
+            switch (account.Role)
             {
-                switch (emailAddress.ToLowerInvariant())
-                {
-                    case "staff@library.test": return new MainForm(staffPreview: true);
-                    case "librarian@library.test": return new MainForm();
-                }
+                case PreviewAccount.Member: return MainForm.CreateMemberPreview();
+                case PreviewAccount.Staff: return new MainForm(staffPreview: true);
+                case PreviewAccount.Librarian: return new MainForm();
+                default: return null;
             }
-            return null;
         }
 
         private void SignIn(object sender, EventArgs e)
         {
-            if (firstSignIn)
+            if (setupAccount != null)
             {
-                SetMemberPassword();
+                SetInitialPassword();
                 return;
             }
             using (var main = OpenTestAccount(fields.Email, fields.Password))

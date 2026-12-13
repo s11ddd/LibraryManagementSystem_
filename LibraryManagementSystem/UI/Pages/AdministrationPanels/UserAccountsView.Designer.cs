@@ -19,7 +19,7 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.roleCell = new Panel();
             this.roleLabel = new Label();
             this.roleBox = new Panel();
-            this.roleField = new TextBox();
+            this.roleField = new ComboBox();
             this.accountsGrid = new DataGridView();
             this.usernameColumn = new DataGridViewTextBoxColumn();
             this.roleColumn = new DataGridViewTextBoxColumn();
@@ -120,14 +120,15 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.roleBox.Size = new Size(342, 38);
             this.roleBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.roleBox.BackColor = Color.FromArgb(255, 253, 250);
-            this.roleBox.Padding = new Padding(9, 9, 9, 0);
+            this.roleBox.Padding = new Padding(8, 6, 8, 0);
             this.roleField.Name = "roleField";
             this.roleField.Location = new Point(9, 9);
             this.roleField.Size = new Size(324, 20);
             this.roleField.Font = new Font("Geist", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.roleField.Dock = DockStyle.Top;
             this.roleField.BackColor = Color.FromArgb(255, 253, 250);
-            this.roleField.BorderStyle = BorderStyle.None;
+            this.roleField.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.roleField.FlatStyle = FlatStyle.Flat;
             this.accountsGrid.Name = "accountsGrid";
             this.accountsGrid.Location = new Point(0, 51);
             this.accountsGrid.Size = new Size(700, 110);
@@ -240,7 +241,7 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
         private Panel roleCell;
         private Label roleLabel;
         private Panel roleBox;
-        internal TextBox roleField;
+        internal ComboBox roleField;
         internal DataGridView accountsGrid;
         private DataGridViewTextBoxColumn usernameColumn;
         private DataGridViewTextBoxColumn roleColumn;

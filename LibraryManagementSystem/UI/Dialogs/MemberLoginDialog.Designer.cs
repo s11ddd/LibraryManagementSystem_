@@ -6,6 +6,8 @@ namespace LibraryManagementSystem.UI.Dialogs
 {
     partial class MemberLoginDialog
     {
+        private Button togglePassword;
+
         private void InitializeComponent()
         {
             this.heading = new Label();
@@ -34,8 +36,8 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.card.TextAlign = ContentAlignment.MiddleLeft;
             this.card.BackColor = Color.Transparent;
             this.password.Name = "password";
-            this.password.Location = new Point(18, 88);
-            this.password.Size = new Size(414, 18);
+            this.password.Location = new Point(18, 83);
+            this.password.Size = new Size(380, 22);
             this.password.Text = "Temporary password:";
             this.password.Font = new Font("Geist", 12.2F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.password.TextAlign = ContentAlignment.MiddleLeft;
@@ -43,7 +45,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.instructions.Name = "instructions";
             this.instructions.Location = new Point(18, 104);
             this.instructions.Size = new Size(417, 20);
-            this.instructions.Text = "Give these details to the member privately. This password is shown once.";
+            this.instructions.Text = "Share privately. The member must change it at first sign-in.";
             this.instructions.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.instructions.TextAlign = ContentAlignment.MiddleLeft;
             this.instructions.BackColor = Color.Transparent;
@@ -73,6 +75,16 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.close.ForeColor = Color.FromArgb(112, 31, 56);
             this.Controls.Add(this.heading);
             this.Controls.Add(this.card);
+            this.togglePassword = new Button();
+            this.togglePassword.Name = "togglePassword";
+            this.togglePassword.Location = new Point(401, 80);
+            this.togglePassword.Size = new Size(28, 28);
+            this.togglePassword.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.togglePassword.FlatStyle = FlatStyle.Flat;
+            this.togglePassword.FlatAppearance.BorderSize = 0;
+            this.togglePassword.Cursor = Cursors.Hand;
+            this.togglePassword.AccessibleName = "Show temporary password";
+            this.Controls.Add(this.togglePassword);
             this.Controls.Add(this.password);
             this.Controls.Add(this.instructions);
             this.Controls.Add(this.view);

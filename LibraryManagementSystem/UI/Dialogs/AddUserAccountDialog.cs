@@ -12,6 +12,9 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             DoubleBuffered = true;
             InitializeComponent();
+            RoleField.Items.AddRange(Authentication.PreviewAccount.Roles);
+            TemporaryPasswordField.Text = Authentication.PreviewAccount.GeneratePassword();
+            PasswordVisibility.Attach(togglePassword, show => TemporaryPasswordField.UseSystemPasswordChar = !show);
             foreach (Control box in new[] { UsernameBox, TemporaryPasswordBox, RoleBox, StatusBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(cancelAction, 7);
@@ -23,7 +26,7 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             base.OnFormClosing(e);
             if (DialogResult != DialogResult.OK) return;
-            foreach (var field in new[] { UsernameField, TemporaryPasswordField, RoleField, StatusField })
+            foreach (var field in new Control[] { UsernameField, RoleField })
             {
                 bool duplicate = field == UsernameField && UsernameTaken?.Invoke(field.Text.Trim()) == true;
                 if (!duplicate && !string.IsNullOrWhiteSpace(field.Text)) continue;
@@ -31,7 +34,8 @@ namespace LibraryManagementSystem.UI.Dialogs
                 DialogResult = DialogResult.None;
                 e.Cancel = true;
                 field.Focus();
-                field.SelectAll();
+                if (field is TextBox text) text.SelectAll();
+                if (field is ComboBox list) list.DroppedDown = true;
                 return;
             }
         }

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Dialogs;
+using LibraryManagementSystem.UI.Authentication;
 
 namespace LibraryManagementSystem.UI.Pages
 {
@@ -30,7 +31,17 @@ namespace LibraryManagementSystem.UI.Pages
             accounts.accountsGrid.SelectionChanged += delegate { LoadSelection(); };
             accounts.addButton.Click += AddAccount;
             accounts.saveButton.Click += SaveAccount;
+            accounts.roleField.Items.AddRange(PreviewAccount.Roles);
+            foreach (var account in PreviewAccount.Created) AddRow(account);
             LoadSelection();
+        }
+
+        private void AddRow(PreviewAccount account)
+        {
+            var grid = accounts.accountsGrid;
+            int index = grid.Rows.Add(account.Username, account.Role, account.Status);
+            grid.Rows[index].Tag = account;
+            grid.CurrentCell = grid.Rows[index].Cells[0];
         }
 
         internal void OpenRules() { ShowPanel(rules); }
@@ -71,23 +82,25 @@ namespace LibraryManagementSystem.UI.Pages
             ShowPanel(rules, type + " borrowing rules saved");
         }
 
-        private void Prompt(Control panel, TextBox field, string message)
+        private void Prompt(Control panel, Control field, string message)
         {
             ShowPanel(panel, message);
             field.Focus();
-            field.SelectAll();
+            if (field is TextBox text) text.SelectAll();
         }
 
         private void LoadSelection()
         {
             var row = accounts.accountsGrid.CurrentRow;
             accounts.usernameField.Text = Convert.ToString(row?.Cells[0].Value);
-            accounts.roleField.Text = Convert.ToString(row?.Cells[1].Value);
+            accounts.roleField.SelectedItem = row?.Cells[1].Value;
             accounts.saveButton.Enabled = row != null;
         }
 
         private bool UsernameTaken(string name, DataGridViewRow except)
         {
+            var existing = PreviewAccount.Find(name);
+            if (existing != null && existing != except?.Tag) return true;
             return accounts.accountsGrid.Rows.Cast<DataGridViewRow>().Any(row =>
                 row != except && string.Equals(Convert.ToString(row.Cells[0].Value), name, StringComparison.OrdinalIgnoreCase));
         }
@@ -100,12 +113,10 @@ namespace LibraryManagementSystem.UI.Pages
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 string name = dialog.UsernameField.Text.Trim();
                 string role = dialog.RoleField.Text.Trim();
-                string status = dialog.StatusField.Text.Trim();
-                var grid = accounts.accountsGrid;
-                int index = grid.Rows.Add(name, role, status);
-                grid.CurrentCell = grid.Rows[index].Cells[0];
+                var account = PreviewAccount.Create(name, role, dialog.TemporaryPasswordField.Text);
+                AddRow(account);
                 LoadSelection();
-                ShowPanel(accounts, "Account " + name + " created \u00b7 " + role + " \u00b7 " + status);
+                ShowPanel(accounts, "Account " + name + " created \u00b7 " + role + " \u00b7 " + account.Status);
             }
         }
 
@@ -117,6 +128,11 @@ namespace LibraryManagementSystem.UI.Pages
             string role = accounts.roleField.Text.Trim();
             if (name.Length == 0 || UsernameTaken(name, row)) { Prompt(accounts, accounts.usernameField, "Enter a unique username."); return; }
             if (role.Length == 0) { Prompt(accounts, accounts.roleField, "Enter a role."); return; }
+            if (row.Tag is PreviewAccount account)
+            {
+                account.Username = name;
+                account.Role = role;
+            }
             row.Cells[0].Value = name;
             row.Cells[1].Value = role;
             ShowPanel(accounts, "Account " + name + " updated");
