@@ -17,6 +17,8 @@ namespace LibraryManagementSystem.UI
         private readonly List<Control> actions = new List<Control>();
         private readonly Dictionary<Control, Control[]> rows = new Dictionary<Control, Control[]>();
         private readonly Dictionary<Control, Rectangle> original = new Dictionary<Control, Rectangle>();
+        private readonly Dictionary<Control, int> originalContainerWidths = new Dictionary<Control, int>();
+        private readonly Dictionary<Control, int> cardRightInsets = new Dictionary<Control, int>();
         private bool updating = true;
 
         public static void Attach(UserControl page, params Control[] cards)
@@ -35,15 +37,25 @@ namespace LibraryManagementSystem.UI
             this.page = page;
             this.cards = cards;
             page.AutoScroll = false;
-            foreach (Control card in cards) Prepare(card);
+            foreach (Control card in cards)
+            {
+                cardRightInsets[card] = Math.Max(Inset, page.ClientSize.Width - card.Right);
+                // Window minimization can give anchored controls a temporary zero-width
+                // parent. Size the outer card explicitly so that its right edge recovers.
+                card.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                Prepare(card);
+            }
             updating = false;
             page.SizeChanged += Arrange;
             page.VisibleChanged += Arrange;
+            var form = page.FindForm();
+            if (form != null) form.Resize += Arrange;
             Arrange(page, EventArgs.Empty);
         }
 
         private void Prepare(Control container)
         {
+            originalContainerWidths[container] = container.ClientSize.Width;
             var body = new List<Control>();
             foreach (var child in container.Controls.Cast<Control>().OrderBy(c => c.Top).ToArray())
             {
@@ -61,7 +73,38 @@ namespace LibraryManagementSystem.UI
                 if (child is UserControl || child.Name == "content" || child.Name == "processPanel" ||
                     child.Name == "receiptPanel" || child.Name == "loanPanel")
                     Prepare(child);
-                if (child is DataGridView grid) grid.ScrollBars = ScrollBars.Vertical;
+                if (child is DataGridView grid)
+                {
+                    grid.ScrollBars = ScrollBars.Vertical;
+                    grid.EnableHeadersVisualStyles = false;
+                    var cellBack = grid.DefaultCellStyle.BackColor.IsEmpty
+                        ? Color.FromArgb(255, 251, 244) : grid.DefaultCellStyle.BackColor;
+                    var cellFore = grid.DefaultCellStyle.ForeColor.IsEmpty
+                        ? Color.FromArgb(56, 37, 42) : grid.DefaultCellStyle.ForeColor;
+                    var headerBack = grid.ColumnHeadersDefaultCellStyle.BackColor.IsEmpty
+                        ? Color.FromArgb(246, 236, 226) : grid.ColumnHeadersDefaultCellStyle.BackColor;
+                    var headerFore = grid.ColumnHeadersDefaultCellStyle.ForeColor.IsEmpty
+                        ? cellFore : grid.ColumnHeadersDefaultCellStyle.ForeColor;
+                    grid.DefaultCellStyle.SelectionBackColor = cellBack;
+                    grid.DefaultCellStyle.SelectionForeColor = cellFore;
+                    grid.RowsDefaultCellStyle.SelectionBackColor = grid.RowsDefaultCellStyle.BackColor.IsEmpty
+                        ? cellBack : grid.RowsDefaultCellStyle.BackColor;
+                    grid.RowsDefaultCellStyle.SelectionForeColor = grid.RowsDefaultCellStyle.ForeColor.IsEmpty
+                        ? cellFore : grid.RowsDefaultCellStyle.ForeColor;
+                    grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = grid.AlternatingRowsDefaultCellStyle.BackColor.IsEmpty
+                        ? cellBack : grid.AlternatingRowsDefaultCellStyle.BackColor;
+                    grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = grid.AlternatingRowsDefaultCellStyle.ForeColor.IsEmpty
+                        ? cellFore : grid.AlternatingRowsDefaultCellStyle.ForeColor;
+                    grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBack;
+                    grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = headerFore;
+                    foreach (DataGridViewColumn column in grid.Columns)
+                    {
+                        column.DefaultCellStyle.SelectionBackColor = column.DefaultCellStyle.BackColor.IsEmpty
+                            ? cellBack : column.DefaultCellStyle.BackColor;
+                        column.DefaultCellStyle.SelectionForeColor = column.DefaultCellStyle.ForeColor.IsEmpty
+                            ? cellFore : column.DefaultCellStyle.ForeColor;
+                    }
+                }
                 original[child] = child.Bounds;
                 child.VisibleChanged += Arrange;
                 body.Add(child);
@@ -102,13 +145,19 @@ namespace LibraryManagementSystem.UI
 
         private void Arrange(object sender, EventArgs e)
         {
-            if (updating || !page.Visible || page.IsDisposed || page.Disposing) return;
+            if (updating || !page.Visible || page.IsDisposed || page.Disposing ||
+                page.ClientSize.Width == 0 || page.FindForm()?.WindowState == FormWindowState.Minimized) return;
             var card = cards.FirstOrDefault(c => c.Visible);
             if (card == null) return;
             updating = true;
             page.SuspendLayout();
             try
             {
+                card.Width = Math.Max(0, page.ClientSize.Width - card.Left - cardRightInsets[card]);
+                // Recalculate anchored widths from the original designer bounds.
+                // This keeps nested tables and panels from accumulating width
+                // changes after the window is minimized, restored, or resized.
+                ResizeAnchoredWidths(card);
                 int left = card.Left;
                 int right = card.Right;
                 int top = 108;
@@ -138,7 +187,7 @@ namespace LibraryManagementSystem.UI
                     height += Gap(previous, row) + original[row].Height;
                     // Single-copy summaries stay compact even on a maximized window.
                     if (row.Name == "directoryLayout" ||
-                        (row is DataGridView && row.Name != "copiesGrid" &&
+                        (row is DataGridView && (row.Name != "copiesGrid" || page is Pages.Inventory) &&
                          !(row.Parent is Pages.CirculationPanels.CheckoutView && row.Name == "copies")))
                         flexible.Add(row);
                     previous = row;
@@ -167,6 +216,31 @@ namespace LibraryManagementSystem.UI
             {
                 page.ResumeLayout(true);
                 updating = false;
+            }
+        }
+
+        private void ResizeAnchoredWidths(Control container)
+        {
+            if (!rows.TryGetValue(container, out var children) ||
+                !originalContainerWidths.TryGetValue(container, out int baseWidth))
+                return;
+
+            int widthDelta = container.ClientSize.Width - baseWidth;
+            foreach (Control child in children)
+            {
+                if (!original.TryGetValue(child, out Rectangle bounds)) continue;
+
+                bool anchoredLeft = (child.Anchor & AnchorStyles.Left) != 0;
+                bool anchoredRight = (child.Anchor & AnchorStyles.Right) != 0;
+                if (child.Dock == DockStyle.None)
+                {
+                    if (anchoredLeft && anchoredRight)
+                        child.Width = Math.Max(child.MinimumSize.Width, bounds.Width + widthDelta);
+                    else if (!anchoredLeft && anchoredRight)
+                        child.Left = bounds.Left + widthDelta;
+                }
+
+                if (rows.ContainsKey(child)) ResizeAnchoredWidths(child);
             }
         }
 

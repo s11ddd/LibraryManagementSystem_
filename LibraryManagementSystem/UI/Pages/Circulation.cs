@@ -13,6 +13,7 @@ namespace LibraryManagementSystem.UI.Pages
             InitializeComponent();
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
+            StyleGridOutlines(this);
             foreach (var button in new[] { checkout, returns, renew }) RoundedCorners.Apply(button, 6);
             checkoutView.LayoutRequested += SetWorkspace;
             returnView.LayoutRequested += SetWorkspace;
@@ -25,6 +26,20 @@ namespace LibraryManagementSystem.UI.Pages
 
         internal FineCharge ReturnCharge => returnView.ReturnCharge;
         public event EventHandler PaymentRequested;
+
+        private static void StyleGridOutlines(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                if (child is DataGridView grid)
+                {
+                    grid.BorderStyle = BorderStyle.FixedSingle;
+                    grid.GridColor = Color.FromArgb(224, 204, 194);
+                    grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                }
+                StyleGridOutlines(child);
+            }
+        }
 
         private void SetWorkspace(string title, bool showTabs)
         {

@@ -12,6 +12,9 @@ namespace LibraryManagementSystem.UI.Pages
 {
     public partial class Dashboard : UserControl
     {
+        private readonly int cardsRightInset;
+        private readonly int totalsRightInset;
+        private readonly int overdueRightInset;
         public event EventHandler ReportsRequested;
         public event EventHandler CirculationRequested;
 
@@ -19,8 +22,19 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+            cardsRightInset = ClientSize.Width - dailyCards.Right;
+            totalsRightInset = ClientSize.Width - totalsPanel.Right;
+            overdueRightInset = ClientSize.Width - overduePanel.Right;
+            dailyCards.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            totalsPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            overduePanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             loanTable.ScrollBars = ScrollBars.Vertical;
             SizeChanged += delegate { ResizeLoans(); };
+            Load += delegate
+            {
+                var form = FindForm();
+                if (form != null) form.Resize += delegate { ResizeLoans(); };
+            };
             ResizeLoans();
             reportsButton.Click += delegate { ReportsRequested?.Invoke(this, EventArgs.Empty); };
             circulationButton.Click += delegate { CirculationRequested?.Invoke(this, EventArgs.Empty); };
@@ -44,6 +58,10 @@ namespace LibraryManagementSystem.UI.Pages
 
         private void ResizeLoans()
         {
+            if (ClientSize.Width == 0 || FindForm()?.WindowState == FormWindowState.Minimized) return;
+            dailyCards.Width = Math.Max(0, ClientSize.Width - dailyCards.Left - cardsRightInset);
+            totalsPanel.Width = Math.Max(0, ClientSize.Width - totalsPanel.Left - totalsRightInset);
+            overduePanel.Width = Math.Max(0, ClientSize.Width - overduePanel.Left - overdueRightInset);
             reportsButton.Left = notifications.Left - 8 - reportsButton.Width;
             circulationButton.Left = reportsButton.Left - 9 - circulationButton.Width;
             heading.Width = circulationButton.Left - heading.Left - 4;
