@@ -21,7 +21,6 @@ namespace LibraryManagementSystem.UI.Menus
             RoundedCorners.Apply(catalogButton, 7);
             accountButton.Click += delegate { RequestPage(MemberSection.MyAccount); };
             catalogButton.Click += delegate { RequestPage(MemberSection.Catalog); };
-            signoutButton.Click += delegate { FindForm()?.Close(); };
             SelectSection(MemberSection.MyAccount);
         }
 

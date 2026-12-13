@@ -118,6 +118,9 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.MultiSelect = false;
             this.TitlesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.TitlesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.TitlesGrid.AllowUserToResizeColumns = false;
+            this.TitlesGrid.AllowUserToOrderColumns = false;
+            this.TitlesGrid.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.TitlesGrid.EnableHeadersVisualStyles = false;
             this.TitlesGrid.BorderStyle = BorderStyle.None;
             this.TitlesGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
@@ -135,12 +138,15 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Geist SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.TitlesGrid.DefaultCellStyle.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.TitlesGridTitle.HeaderText = "Title";
+            this.TitlesGridTitle.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.TitlesGridTitle.FillWeight = 297F;
             this.TitlesGrid.Columns.Add(this.TitlesGridTitle);
             this.TitlesGridAuthor.HeaderText = "Author";
+            this.TitlesGridAuthor.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.TitlesGridAuthor.FillWeight = 193F;
             this.TitlesGrid.Columns.Add(this.TitlesGridAuthor);
             this.TitlesGridCopies.HeaderText = "Copies";
+            this.TitlesGridCopies.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.TitlesGridCopies.FillWeight = 210F;
             this.TitlesGrid.Columns.Add(this.TitlesGridCopies);
             this.NoActiveTitlesMatchThisSearchLabel.Name = "NoActiveTitlesMatchThisSearchLabel";

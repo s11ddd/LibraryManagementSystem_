@@ -210,6 +210,9 @@ namespace LibraryManagementSystem.UI.Pages
             this.chargesGrid.MultiSelect = false;
             this.chargesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.chargesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.chargesGrid.AllowUserToResizeColumns = false;
+            this.chargesGrid.AllowUserToOrderColumns = false;
+            this.chargesGrid.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.chargesGrid.EnableHeadersVisualStyles = false;
             this.chargesGrid.BorderStyle = BorderStyle.None;
             this.chargesGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
@@ -227,12 +230,15 @@ namespace LibraryManagementSystem.UI.Pages
             this.chargesGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Geist SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.chargesGrid.DefaultCellStyle.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.chargeColumn.HeaderText = "Charge";
+            this.chargeColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.chargeColumn.FillWeight = 44.5F;
             this.chargesGrid.Columns.Add(this.chargeColumn);
             this.assessedColumn.HeaderText = "Assessed";
+            this.assessedColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.assessedColumn.FillWeight = 23.7F;
             this.chargesGrid.Columns.Add(this.assessedColumn);
             this.balanceColumn.HeaderText = "Balance";
+            this.balanceColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.balanceColumn.FillWeight = 31.8F;
             this.chargesGrid.Columns.Add(this.balanceColumn);
             this.actions.Name = "actions";

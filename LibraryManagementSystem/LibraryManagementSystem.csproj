@@ -143,6 +143,12 @@
     <Compile Include="UI\Dialogs\ConfirmReservation.Designer.cs">
       <DependentUpon>ConfirmReservation.cs</DependentUpon>
     </Compile>
+    <Compile Include="UI\Dialogs\ConfirmSignOutDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Dialogs\ConfirmSignOutDialog.Designer.cs">
+      <DependentUpon>ConfirmSignOutDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="UI\Dialogs\ConfirmReturn.cs">
       <SubType>Form</SubType>
     </Compile>

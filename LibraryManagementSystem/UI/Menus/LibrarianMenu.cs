@@ -67,7 +67,6 @@ namespace LibraryManagementSystem.UI.Menus
             RoundedCorners.Apply(circulationButton, 7);
             dashboardButton.Click += delegate { DashboardRequested?.Invoke(this, EventArgs.Empty); };
             circulationButton.Click += delegate { CirculationRequested?.Invoke(this, EventArgs.Empty); };
-            signoutButton.Click += delegate { FindForm()?.Close(); };
         }
     }
 }

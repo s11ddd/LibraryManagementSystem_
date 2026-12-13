@@ -9,6 +9,17 @@ namespace LibraryManagementSystem.UI.Menus
     {
         internal static void Configure(UserControl menu, Button signOut)
         {
+            signOut.Click += delegate
+            {
+                var owner = menu.FindForm();
+                if (owner == null) return;
+                using (var dialog = new Dialogs.ConfirmSignOutDialog())
+                {
+                    if (DialogBackdrop.Show(menu, dialog.ShowDialog) == DialogResult.OK)
+                        owner.Close();
+                }
+            };
+
             foreach (var button in menu.Controls.OfType<Button>())
             {
                 var key = button.Text.Replace(" ", "");

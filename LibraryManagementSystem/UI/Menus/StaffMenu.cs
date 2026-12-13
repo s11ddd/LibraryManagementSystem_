@@ -33,7 +33,6 @@ namespace LibraryManagementSystem.UI.Menus
                 RoundedCorners.Apply(item.Value, 7);
                 item.Value.Click += delegate { PageRequested?.Invoke(item.Key); };
             }
-            signoutButton.Click += delegate { FindForm()?.Close(); };
             SelectSection(StaffSection.Circulation);
         }
 

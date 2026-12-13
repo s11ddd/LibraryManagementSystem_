@@ -17,6 +17,8 @@ namespace LibraryManagementSystem.UI.Authentication
     {
         public event EventHandler SignInRequested;
         private readonly TextBox address = new TextBox();
+        private readonly PasswordBox firstSecret = new PasswordBox();
+        internal string NewPassword => address.Visibility == Visibility.Visible ? address.Text : firstSecret.Password;
         private readonly PasswordBox secret = new PasswordBox();
         private readonly TextBox plain = new TextBox { Visibility = Visibility.Collapsed };
         private readonly TextBlock feedback = new TextBlock { Foreground = Brushes.White };
@@ -32,7 +34,7 @@ namespace LibraryManagementSystem.UI.Authentication
         private static readonly Brush InputSurface = new SolidColorBrush(Color.FromArgb(1, 255, 255, 255));
 
         public LoginFieldsWindow(Forms.Form owner, Forms.TextBox email, Forms.TextBox password,
-            Forms.Button reveal, Forms.Button submit)
+            Forms.Button reveal, Forms.Button submit, bool firstSignIn)
         {
             this.owner = owner;
             WindowStyle = WindowStyle.None;
@@ -45,21 +47,22 @@ namespace LibraryManagementSystem.UI.Authentication
             canvas.Width = owner.ClientSize.Width;
             canvas.Height = owner.ClientSize.Height;
             Content = new Viewbox { Child = canvas, Stretch = Stretch.Fill };
-            AddField(email, address);
+            if (firstSignIn)
+            {
+                address.Visibility = Visibility.Collapsed;
+                AddField(email, firstSecret, address);
+                var firstEye = AddEye(firstSecret, address, "new password");
+                Canvas.SetLeft(firstEye, reveal.Left);
+                Canvas.SetTop(firstEye, email.Top + (email.Height - reveal.Height) / 2);
+                firstEye.Width = reveal.Width;
+                firstEye.Height = reveal.Height;
+                canvas.Children.Add(firstEye);
+                firstSecret.PasswordChanged += delegate { feedback.Text = ""; };
+                ContentRendered += delegate { firstSecret.Focus(); };
+            }
+            else AddField(email, address);
             AddField(password, secret, plain);
-
-            eye = new Button { Content = Eye("hide"), Template = FlatTemplate(), Background = InputSurface,
-                Cursor = Cursors.Hand, Padding = new Thickness(0) };
-            System.Windows.Automation.AutomationProperties.SetName(eye, "Show password");
-            eye.Click += delegate {
-                bool show = plain.Visibility != Visibility.Visible;
-                if (show) plain.Text = secret.Password;
-                else secret.Password = plain.Text;
-                plain.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-                secret.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-                eye.Content = Eye(show ? "open" : "hide");
-                System.Windows.Automation.AutomationProperties.SetName(eye, show ? "Hide password" : "Show password");
-            };
+            eye = AddEye(secret, plain, firstSignIn ? "confirmation password" : "password");
             Place(eye, reveal);
             var action = new Button { Content = submit.Text, Template = FlatTemplate(10),
                 Background = new SolidColorBrush(Color.FromRgb(submit.BackColor.R,submit.BackColor.G,submit.BackColor.B)),
@@ -81,9 +84,27 @@ namespace LibraryManagementSystem.UI.Authentication
             System.Windows.Forms.Integration.ElementHost.EnableModelessKeyboardInterop(this);
         }
 
-        internal void ShowSignInError()
+        private static Button AddEye(PasswordBox masked, TextBox visible, string name)
         {
-            feedback.Text = "Check your email and password, then try again.";
+            var toggle = new Button { Content = Eye("hide"), Template = FlatTemplate(),
+                Background = InputSurface, Cursor = Cursors.Hand, Padding = new Thickness(0) };
+            System.Windows.Automation.AutomationProperties.SetName(toggle, "Show " + name);
+            toggle.Click += delegate
+            {
+                bool show = visible.Visibility != Visibility.Visible;
+                if (show) visible.Text = masked.Password;
+                else masked.Password = visible.Text;
+                visible.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                masked.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+                toggle.Content = Eye(show ? "open" : "hide");
+                System.Windows.Automation.AutomationProperties.SetName(toggle, (show ? "Hide " : "Show ") + name);
+            };
+            return toggle;
+        }
+
+        internal void ShowSignInError(string message = "Check your email and password, then try again.")
+        {
+            feedback.Text = message;
         }
 
         internal void ResetSignIn()

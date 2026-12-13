@@ -140,6 +140,9 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.accountsGrid.MultiSelect = false;
             this.accountsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.accountsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.accountsGrid.AllowUserToResizeColumns = false;
+            this.accountsGrid.AllowUserToOrderColumns = false;
+            this.accountsGrid.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.accountsGrid.EnableHeadersVisualStyles = false;
             this.accountsGrid.BorderStyle = BorderStyle.None;
             this.accountsGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
@@ -157,12 +160,15 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.accountsGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Geist SemiBold", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.accountsGrid.DefaultCellStyle.Font = new Font("Geist", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.usernameColumn.HeaderText = "Username";
+            this.usernameColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.usernameColumn.FillWeight = 219F;
             this.accountsGrid.Columns.Add(this.usernameColumn);
             this.roleColumn.HeaderText = "Role";
+            this.roleColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.roleColumn.FillWeight = 245F;
             this.accountsGrid.Columns.Add(this.roleColumn);
             this.statusColumn.HeaderText = "Status";
+            this.statusColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             this.statusColumn.FillWeight = 225F;
             this.accountsGrid.Columns.Add(this.statusColumn);
             this.detailsHeading.Name = "detailsHeading";

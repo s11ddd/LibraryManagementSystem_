@@ -16,10 +16,35 @@ namespace LibraryManagementSystem.UI.Authentication
         private const float scale = 1f;
 
         private bool ready;
+        private readonly bool firstSignIn;
+        private byte[] memberSalt;
+        private byte[] memberHash;
 
-        public LoginForm()
+        public LoginForm() : this(false) { }
+
+        private LoginForm(bool firstSignIn)
         {
             InitializeComponent();
+            this.firstSignIn = firstSignIn;
+            if (firstSignIn)
+            {
+                Text = "Choose your password";
+                ClientSize = new Size(854, 536);
+                titleLabel.Top = seal.Top = 25;
+                illustration.Top = 122;
+                signInLabel.Text = Text;
+                signInLabel.Font = new Font(signInLabel.Font.FontFamily, 15F);
+                signInLabel.SetBounds(440, 124, 363, 32);
+                subtitleLabel.Text = "";
+                emailLabel.Text = email.AccessibleName = "New password";
+                passwordLabel.Text = password.AccessibleName = "Confirm new password";
+                emailLabel.Top = 188;
+                passwordLabel.Top = 302;
+                email.Top = 226;
+                password.Top = 340;
+                visibility.Top = 352;
+                submit.Top = 416;
+            }
             // The Designer canvas includes the area where the mascot extends over the desktop.
             foreach (Control control in Controls)
                 control.Left -= MascotOverhang;
@@ -61,20 +86,66 @@ namespace LibraryManagementSystem.UI.Authentication
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit);
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, firstSignIn);
             fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();
         }
 
-        private static MainForm OpenTestAccount(string emailAddress, string enteredPassword)
+        private const string TemporaryPassword = "Library123!";
+
+        // Test member only. The database service will own this state after integration.
+        private byte[] MemberPasswordHash(string value)
         {
-            // Temporary accounts for the UI prototype, until database sign-in is connected.
-            if (enteredPassword == "Library123!")
+            using (var derive = new System.Security.Cryptography.Rfc2898DeriveBytes(
+                value, memberSalt, 100000, System.Security.Cryptography.HashAlgorithmName.SHA256))
+                return derive.GetBytes(32);
+        }
+
+        private void SetMemberPassword()
+        {
+            string value = fields.NewPassword;
+            if (string.IsNullOrWhiteSpace(value) || value == TemporaryPassword)
+            {
+                fields.ShowSignInError("Choose a password different from the temporary password.");
+                return;
+            }
+            if (value != fields.Password)
+            {
+                fields.ShowSignInError("The passwords do not match.");
+                return;
+            }
+            memberSalt = new byte[16];
+            using (var random = System.Security.Cryptography.RandomNumberGenerator.Create())
+                random.GetBytes(memberSalt);
+            memberHash = MemberPasswordHash(value);
+            DialogResult = DialogResult.OK;
+        }
+
+        private MainForm OpenTestAccount(string emailAddress, string enteredPassword)
+        {
+            if (emailAddress.Equals("member@library.test", StringComparison.OrdinalIgnoreCase))
+            {
+                if (memberHash != null)
+                    return System.Linq.Enumerable.SequenceEqual(memberHash, MemberPasswordHash(enteredPassword))
+                        ? MainForm.CreateMemberPreview() : null;
+                if (enteredPassword != TemporaryPassword) return null;
+                fields.ResetSignIn();
+                fields.Hide();
+                mascotWindow.Hide();
+                Hide();
+                using (var setup = new LoginForm(true))
+                {
+                    if (setup.ShowDialog(this) != DialogResult.OK) return null;
+                    memberSalt = setup.memberSalt;
+                    memberHash = setup.memberHash;
+                }
+                return MainForm.CreateMemberPreview();
+            }
+            if (enteredPassword == TemporaryPassword)
             {
                 switch (emailAddress.ToLowerInvariant())
                 {
-                    case "member@library.test": return MainForm.CreateMemberPreview();
                     case "staff@library.test": return new MainForm(staffPreview: true);
                     case "librarian@library.test": return new MainForm();
                 }
@@ -84,11 +155,17 @@ namespace LibraryManagementSystem.UI.Authentication
 
         private void SignIn(object sender, EventArgs e)
         {
+            if (firstSignIn)
+            {
+                SetMemberPassword();
+                return;
+            }
             using (var main = OpenTestAccount(fields.Email, fields.Password))
             {
                 if (main == null)
                 {
-                    fields.ShowSignInError();
+                    if (Visible) fields.ShowSignInError();
+                    else RestoreLogin();
                     return;
                 }
                 fields.ResetSignIn();
@@ -97,6 +174,11 @@ namespace LibraryManagementSystem.UI.Authentication
                 Hide();
                 main.ShowDialog();
             }
+            RestoreLogin();
+        }
+
+        private void RestoreLogin()
+        {
             Show();
             mascotWindow.Show(this);
             fields.Show();
