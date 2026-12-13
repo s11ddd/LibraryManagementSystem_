@@ -260,6 +260,7 @@
             this.loanTable.AllowUserToAddRows = false;
             this.loanTable.AllowUserToDeleteRows = false;
             this.loanTable.AllowUserToResizeRows = false;
+            this.loanTable.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.loanTable.ReadOnly = true;
             this.loanTable.RowHeadersVisible = false;
             this.loanTable.MultiSelect = false;

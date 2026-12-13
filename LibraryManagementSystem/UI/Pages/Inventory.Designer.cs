@@ -209,6 +209,7 @@ namespace LibraryManagementSystem.UI.Pages
             this.copiesGrid.AllowUserToAddRows = false;
             this.copiesGrid.AllowUserToDeleteRows = false;
             this.copiesGrid.AllowUserToResizeRows = false;
+            this.copiesGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.copiesGrid.RowHeadersVisible = false;
             this.copiesGrid.ReadOnly = true;
             this.copiesGrid.MultiSelect = false;

@@ -205,6 +205,7 @@ namespace LibraryManagementSystem.UI.Pages
             this.chargesGrid.AllowUserToAddRows = false;
             this.chargesGrid.AllowUserToDeleteRows = false;
             this.chargesGrid.AllowUserToResizeRows = false;
+            this.chargesGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.chargesGrid.RowHeadersVisible = false;
             this.chargesGrid.ReadOnly = true;
             this.chargesGrid.MultiSelect = false;

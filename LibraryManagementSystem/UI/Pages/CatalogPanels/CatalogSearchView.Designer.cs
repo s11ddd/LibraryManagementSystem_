@@ -168,6 +168,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.AllowUserToAddRows = false;
             this.TitlesGrid.AllowUserToDeleteRows = false;
             this.TitlesGrid.AllowUserToResizeRows = false;
+            this.TitlesGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.TitlesGrid.RowHeadersVisible = false;
             this.TitlesGrid.ReadOnly = true;
             this.TitlesGrid.MultiSelect = false;
@@ -211,6 +212,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.CopiesGrid.AllowUserToAddRows = false;
             this.CopiesGrid.AllowUserToDeleteRows = false;
             this.CopiesGrid.AllowUserToResizeRows = false;
+            this.CopiesGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.CopiesGrid.RowHeadersVisible = false;
             this.CopiesGrid.ReadOnly = true;
             this.CopiesGrid.MultiSelect = false;

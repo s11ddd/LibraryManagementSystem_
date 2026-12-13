@@ -135,6 +135,7 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.accountsGrid.AllowUserToAddRows = false;
             this.accountsGrid.AllowUserToDeleteRows = false;
             this.accountsGrid.AllowUserToResizeRows = false;
+            this.accountsGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.accountsGrid.RowHeadersVisible = false;
             this.accountsGrid.ReadOnly = true;
             this.accountsGrid.MultiSelect = false;
