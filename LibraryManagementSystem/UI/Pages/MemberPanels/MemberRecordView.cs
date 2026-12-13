@@ -1,3 +1,4 @@
+using LibraryManagementSystem.Models;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -24,7 +25,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
         internal void Display(MemberDetails record)
         {
             member.Text = record.DisplayName;
-            membership.Text = string.Join(" · ", System.Linq.Enumerable.Where(new[] { record.Status, record.MemberType }, value => !string.IsNullOrWhiteSpace(value)));
+            membership.Text = string.Join(" · ", System.Linq.Enumerable.Where(new[] { record.Status, record.MemberType, record.Standing }, value => !string.IsNullOrWhiteSpace(value)));
             email.Text = record.Email;
             expires.Text = record.Expires;
             history.DataSource = record.BorrowingHistory;

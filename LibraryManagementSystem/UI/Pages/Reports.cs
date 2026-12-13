@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -10,6 +10,8 @@ namespace LibraryManagementSystem.UI.Pages
         private UserControl currentView;
         private DataGridView currentGrid;
         private string currentReport;
+        private readonly Button export = new Button { Text="Export CSV", AutoSize=true };
+        private readonly Button print = new Button { Text="Print", AutoSize=true };
 
         public event EventHandler<ReportRequestEventArgs> ReportRequested;
 
@@ -17,6 +19,19 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+            foreach (var button in new[] { export,print })
+            {
+                button.Font = circulationTab.Font;
+                button.ForeColor = circulationTab.ForeColor;
+                button.BackColor = circulationTab.BackColor;
+                button.FlatStyle = FlatStyle.Flat;
+                button.FlatAppearance.BorderSize = 0;
+                button.MinimumSize = new Size(70,35);
+                workspace.Controls.Add(button);
+                RoundedCorners.Apply(button,7);
+            }
+            export.Click += delegate { PrintOutput.Export(this,currentReport,currentGrid); };
+            print.Click += delegate { PrintOutput.Preview(this,currentReport,currentGrid); };
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var button in new[] { circulationTab, membersTab, collectionTab, statisticsTab })
@@ -79,6 +94,9 @@ namespace LibraryManagementSystem.UI.Pages
             }
             foreach (DataGridViewColumn column in currentGrid.Columns)
                 request.Results.Columns.Add(column.HeaderText, typeof(object));
+            Services.IReportService service = Services.App.Report;
+            var data = service.Generate(request.Report,request.From,request.Through,request.Period,request.MemberType);
+            foreach (DataRow result in data.Rows) request.Results.Rows.Add(result.ItemArray);
             ReportRequested?.Invoke(this, request);
             currentGrid.Rows.Clear();
             foreach (DataRow row in request.Results.Rows) currentGrid.Rows.Add(row.ItemArray);
@@ -88,6 +106,8 @@ namespace LibraryManagementSystem.UI.Pages
 
         private void SetOutput(bool generated)
         {
+            export.Visible = print.Visible = generated && currentGrid.Rows.Count > 0;
+            confirmation.Text = "Report generated · " + currentGrid.Rows.Count + " rows";
             confirmation.Visible = generated;
         }
     }

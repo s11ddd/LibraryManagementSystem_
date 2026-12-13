@@ -7,6 +7,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         private decimal accountBalance;
         private decimal limit;
+        internal string Reason => reasonField.Text.Trim();
         internal decimal Amount { get; private set; }
 
         public WaiveFineDialog()

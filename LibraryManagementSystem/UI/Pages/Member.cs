@@ -1,6 +1,7 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
+using System.Linq;
 using System.Collections.Generic;
-using LibraryManagementSystem.UI.Authentication;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Pages.MemberPanels;
 
@@ -12,6 +13,7 @@ namespace LibraryManagementSystem.UI.Pages
     {
         private readonly List<MemberDetails> members = new List<MemberDetails>();
         private MemberDetails selected;
+        private readonly Services.IMemberService service = Services.App.Member;
 
         public Member()
         {
@@ -21,19 +23,25 @@ namespace LibraryManagementSystem.UI.Pages
             RoundedCorners.Apply(workspace, 12);
             directory.MemberSelected += OpenRecord;
             directory.RegisterRequested += delegate {
-                registration.Display(new MemberDetails());
+                registration.Display(new MemberDetails {
+                    MemberId = "M-" + Guid.NewGuid().ToString("N").Substring(0,10).ToUpperInvariant(),
+                    MemberType = "Student", Registered = DateTime.Today.ToString("yyyy-MM-dd"),
+                    Expires = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd") });
                 ShowPanel(registration, "Register member");
             };
             registration.CancelRequested += ShowDirectory;
-            registration.SaveRequested += PreviewRegistration;
+            registration.SaveRequested += Register;
+            overdue.RecordRequested += delegate { record.Display(selected); ShowPanel(record,"Member record"); };
             record.EditRequested += delegate {
                 editor.Display(selected);
                 ShowPanel(editor, "Edit member");
             };
             editor.CancelRequested += delegate { OpenRecord(selected); };
             editor.SaveRequested += delegate {
-                editor.CopyTo(selected);
-                OpenRecord(selected);
+                var changed = new MemberDetails { Id=selected.Id, MemberId=selected.MemberId, Registered=selected.Registered };
+                editor.CopyTo(changed);
+                service.SaveMember(changed);
+                OpenRecord(service.Members().Single(m=>m.Id==changed.Id));
             };
             record.CheckoutRequested += delegate { RequestCirculation(MemberCirculationAction.Checkout); };
             overdue.EligibilityRequested += delegate { RequestCirculation(MemberCirculationAction.CheckEligibility); };
@@ -46,37 +54,40 @@ namespace LibraryManagementSystem.UI.Pages
         {
             members.Clear();
             if (records != null) members.AddRange(records);
-            ShowDirectory();
+            DisplayDirectory();
         }
 
         internal void ShowDirectory()
+        {
+            SetMembers(service.Members());
+        }
+
+        private void DisplayDirectory()
         {
             directory.SetRecords(members);
             ShowPanel(directory, "Members");
         }
 
-        private void PreviewRegistration(bool showLogin)
+        private async void Register()
         {
             selected = new MemberDetails();
             registration.CopyTo(selected);
-            if (string.IsNullOrWhiteSpace(selected.FullName)) return;
-            int number = 1001;
-            do { selected.MemberId = "M-" + number++; }
-            while (members.Exists(m => m.MemberId == selected.MemberId || m.CardNumber == selected.MemberId)
-                || PreviewAccount.Find(selected.MemberId) != null);
-            selected.CardNumber = selected.MemberId;
-            members.Add(selected);
-            if (showLogin)
+            var member = selected;
+            var host = FindForm();
+            host.Enabled = false;
+            try
             {
-                string temporary = PreviewAccount.GeneratePassword();
-                PreviewAccount.Create(selected.CardNumber, PreviewAccount.Member, temporary);
+                var password = await System.Threading.Tasks.Task.Run(()=>service.SaveMember(member));
+                if (IsDisposed) return;
+                host.Enabled = true;
                 using (var dialog = new Dialogs.MemberLoginDialog())
                 {
-                    dialog.SetCredentials(selected.CardNumber, temporary);
+                    dialog.SetCredentials(member.MemberId,password);
                     DialogBackdrop.Show(this, dialog.ShowDialog);
                 }
+                OpenRecord(service.Members().Single(m=>m.Id==member.Id));
             }
-            OpenRecord(selected);
+            finally { if (!host.IsDisposed) host.Enabled = true; }
         }
 
         private void OpenRecord(MemberDetails member)

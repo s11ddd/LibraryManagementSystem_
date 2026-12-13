@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -26,9 +27,20 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             clear.Click += delegate { ResetCheckout(); };
             scanAnother.Click += delegate { ResetCheckout(); };
             next.Click += delegate { ResetCheckout(); };
+            checkoutDate.ReadOnly = dueDate.ReadOnly = true;
+            memberId.TextChanged += delegate { ClearPreview(); };
+            accession.TextChanged += delegate { ClearPreview(); };
+            accession.Leave += delegate {
+                if (accession.TextLength > 0 && memberId.TextLength > 0)
+                    Preview();
+            };
+            accession.KeyDown += (s,e) => {
+                if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress=true; Preview(); }
+            };
             confirmCheckout.Click += delegate {
                 if (memberId.TextLength == 0) { memberId.Focus(); return; }
                 if (accession.TextLength == 0) { accession.Focus(); return; }
+                DisplayLoan(service.Checkout(memberId.Text.Trim(),accession.Text.Trim(),true));
                 ShowReceipt();
             };
             print.Click += delegate {
@@ -42,11 +54,36 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
 
         internal event Action<string, bool> LayoutRequested;
 
+        private readonly Services.ICirculationService service = Services.App.Circulation;
+
         private string CurrentTitle => copies.Rows.Count == 0 ? "" : Convert.ToString(copies.Rows[0].Cells["Title"].Value);
 
-        internal void SetMember(MemberPanels.MemberDetails member, bool blocked)
+        private void ClearPreview()
         {
-            memberId.Text = member.DisplayName;
+            copies.Rows.Clear();
+            checkoutDate.Clear();
+            dueDate.Clear();
+            eligibility.Text = "";
+        }
+
+        private void Preview()
+        {
+            try { DisplayLoan(service.Checkout(memberId.Text.Trim(),accession.Text.Trim(),false)); }
+            catch (LibraryException e) { eligibility.Text = e.Message; }
+        }
+
+        private void DisplayLoan(Loan loan)
+        {
+            copies.Rows.Clear();
+            copies.Rows.Add(loan.Title,loan.Shelf,loan.Id==0 ? "Available" : "Borrowed");
+            checkoutDate.Text = loan.Today.ToString("yyyy-MM-dd");
+            dueDate.Text = loan.Due.ToString("yyyy-MM-dd");
+            eligibility.Text = "Eligible";
+        }
+
+        internal void SetMember(MemberDetails member, bool blocked)
+        {
+            memberId.Text = member.MemberId;
             blockedLoans.DataSource = member.OverdueLoans;
             ShowBlocked(blocked);
         }

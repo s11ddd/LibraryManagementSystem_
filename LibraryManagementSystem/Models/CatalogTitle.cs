@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 
-namespace LibraryManagementSystem.UI.Pages.CatalogPanels
+namespace LibraryManagementSystem.Models
 {
     public sealed class CatalogTitle
     {
+        internal int Id { get; set; }
         public string Title { get; set; }
         public string Author { get; set; }
         public string Category { get; set; }
@@ -26,6 +27,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
 
     public sealed class CatalogCopy
     {
+        internal int CopyId { get; set; }
         public string Accession { get; set; }
         public string Shelf { get; set; }
         public string Status { get; set; }

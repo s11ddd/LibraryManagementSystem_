@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 
-namespace LibraryManagementSystem.UI.Pages.MemberPanels
+namespace LibraryManagementSystem.Models
 {
-    // Presentation data supplied by the members page's caller.
     public sealed class MemberDetails
     {
+        internal int Id { get; set; }
         public string MemberId { get; set; }
         public string CardNumber { get; set; }
         public string FullName { get; set; }
@@ -25,7 +25,9 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
 
     public sealed class MemberLoan
     {
+        internal int Id { get; set; }
         public string Title { get; set; }
+        internal int CopyId { get; set; }
         public string Accession { get; set; }
         public string CheckedOut { get; set; }
         public string DueDate { get; set; }

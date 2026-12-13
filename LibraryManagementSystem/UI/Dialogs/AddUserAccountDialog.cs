@@ -12,8 +12,10 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             DoubleBuffered = true;
             InitializeComponent();
-            RoleField.Items.AddRange(Authentication.PreviewAccount.Roles);
-            TemporaryPasswordField.Text = Authentication.PreviewAccount.GeneratePassword();
+            RoleField.Items.AddRange(new object[] { "Library Staff", "Librarian" });
+            TemporaryPasswordField.Text = Services.AuthenticationService.Generate();
+            RoleField.SelectedIndex = 0;
+            StatusField.Text = "Active";
             PasswordVisibility.Attach(togglePassword, show => TemporaryPasswordField.UseSystemPasswordChar = !show);
             foreach (Control box in new[] { UsernameBox, TemporaryPasswordBox, RoleBox, StatusBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
@@ -26,7 +28,7 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             base.OnFormClosing(e);
             if (DialogResult != DialogResult.OK) return;
-            foreach (var field in new Control[] { UsernameField, RoleField })
+            foreach (Control field in new Control[] { UsernameField, TemporaryPasswordField, RoleField, StatusField })
             {
                 bool duplicate = field == UsernameField && UsernameTaken?.Invoke(field.Text.Trim()) == true;
                 if (!duplicate && !string.IsNullOrWhiteSpace(field.Text)) continue;

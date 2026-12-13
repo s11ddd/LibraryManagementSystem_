@@ -1,0 +1,100 @@
+-- New installation only. Stop on the first error.
+CREATE DATABASE librarymanagementsystem CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE librarymanagementsystem;
+SET default_storage_engine=InnoDB;
+
+CREATE TABLE MemberType (
+ member_type_id INT AUTO_INCREMENT PRIMARY KEY, type_name VARCHAR(40) NOT NULL UNIQUE,
+ max_loans INT NOT NULL, loan_days INT NOT NULL, max_renewals INT NOT NULL,
+ can_reserve BOOLEAN NOT NULL, daily_fine DECIMAL(12,2) NOT NULL,
+ fine_cap DECIMAL(12,2) NOT NULL, allowed_balance DECIMAL(12,2) NOT NULL,
+ CHECK(max_loans>=0 AND loan_days>0 AND max_renewals>=0 AND daily_fine>=0 AND fine_cap>=0 AND allowed_balance>=0)
+);
+CREATE TABLE Member (
+ member_id INT AUTO_INCREMENT PRIMARY KEY, card_number VARCHAR(30) NOT NULL UNIQUE,
+ member_type_id INT NOT NULL, full_name VARCHAR(150) NOT NULL, email VARCHAR(254) NOT NULL,
+ phone VARCHAR(40), address VARCHAR(300), registered_on DATE NOT NULL, expires_on DATE NOT NULL,
+ status VARCHAR(16) NOT NULL, FOREIGN KEY(member_type_id) REFERENCES MemberType(member_type_id),
+ CHECK(expires_on>=registered_on)
+);
+CREATE TABLE UserAccount (
+ account_id INT AUTO_INCREMENT PRIMARY KEY, member_id INT UNIQUE,
+ login_email VARCHAR(254) NOT NULL UNIQUE, display_name VARCHAR(150) NOT NULL,
+ password_hash VARCHAR(255) NOT NULL, role ENUM('Librarian','Library Staff','Library Member') NOT NULL,
+ enabled BOOLEAN NOT NULL, must_change BOOLEAN NOT NULL DEFAULT FALSE,
+ FOREIGN KEY(member_id) REFERENCES Member(member_id), CHECK((role='Library Member')=(member_id IS NOT NULL))
+);
+CREATE TABLE Publisher (publisher_id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(160) NOT NULL UNIQUE);
+CREATE TABLE Category (category_id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL UNIQUE);
+CREATE TABLE Contributor (contributor_id INT AUTO_INCREMENT PRIMARY KEY, display_name VARCHAR(160) NOT NULL UNIQUE);
+CREATE TABLE Title (
+ title_id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(250) NOT NULL, subtitle VARCHAR(250),
+ isbn VARCHAR(17) UNIQUE, call_number VARCHAR(60), publisher_id INT, category_id INT NOT NULL,
+ published_year SMALLINT, edition VARCHAR(60), language VARCHAR(60), page_count INT,
+ description VARCHAR(1000), resource_type VARCHAR(32) NOT NULL, reference_only BOOLEAN NOT NULL,
+ cover_uri VARCHAR(500), download_uri VARCHAR(1000), added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ archived_at DATETIME, FOREIGN KEY(publisher_id) REFERENCES Publisher(publisher_id),
+ FOREIGN KEY(category_id) REFERENCES Category(category_id)
+);
+CREATE TABLE TitleCredit (
+ title_id INT NOT NULL, contributor_id INT NOT NULL, credit_role VARCHAR(12) NOT NULL, credit_order SMALLINT NOT NULL,
+ PRIMARY KEY(title_id,contributor_id,credit_role), FOREIGN KEY(title_id) REFERENCES Title(title_id),
+ FOREIGN KEY(contributor_id) REFERENCES Contributor(contributor_id)
+);
+CREATE TABLE BookCopy (
+ copy_id INT AUTO_INCREMENT PRIMARY KEY, title_id INT NOT NULL, accession_number VARCHAR(40) NOT NULL UNIQUE,
+ shelf VARCHAR(80) NOT NULL, `condition` VARCHAR(16) NOT NULL, acquired_on DATE NOT NULL, withdrawn_at DATETIME,
+ FOREIGN KEY(title_id) REFERENCES Title(title_id)
+);
+CREATE TABLE StockCheck (
+ check_id INT AUTO_INCREMENT PRIMARY KEY, copy_id INT NOT NULL, verified_by INT NOT NULL,
+ verified_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, observed_shelf VARCHAR(80) NOT NULL, observed_condition VARCHAR(16) NOT NULL,
+ FOREIGN KEY(copy_id) REFERENCES BookCopy(copy_id), FOREIGN KEY(verified_by) REFERENCES UserAccount(account_id)
+);
+CREATE TABLE Loan (
+ loan_id INT AUTO_INCREMENT PRIMARY KEY, member_id INT NOT NULL, copy_id INT NOT NULL, issued_by INT NOT NULL,
+ checked_out_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, initial_due_on DATE NOT NULL,
+ daily_rate_at_issue DECIMAL(12,2) NOT NULL, fine_cap_at_issue DECIMAL(12,2) NOT NULL,
+ returned_at DATETIME, received_by INT, open_copy INT AS (IF(returned_at IS NULL,copy_id,NULL)) STORED UNIQUE,
+ FOREIGN KEY(member_id) REFERENCES Member(member_id), FOREIGN KEY(copy_id) REFERENCES BookCopy(copy_id),
+ FOREIGN KEY(issued_by) REFERENCES UserAccount(account_id), FOREIGN KEY(received_by) REFERENCES UserAccount(account_id)
+);
+CREATE TABLE Renewal (
+ renewal_id INT AUTO_INCREMENT PRIMARY KEY, loan_id INT NOT NULL, approved_by INT NOT NULL,
+ approved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, new_due_on DATE NOT NULL,
+ FOREIGN KEY(loan_id) REFERENCES Loan(loan_id), FOREIGN KEY(approved_by) REFERENCES UserAccount(account_id)
+);
+CREATE TABLE Reservation (
+ reservation_id INT AUTO_INCREMENT PRIMARY KEY, member_id INT NOT NULL, title_id INT NOT NULL,
+ placed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, status VARCHAR(16) NOT NULL,
+ closed_at DATETIME, assigned_copy_id INT, pending_title INT AS (IF(closed_at IS NULL,title_id,NULL)) STORED,
+ UNIQUE(member_id,pending_title), FOREIGN KEY(member_id) REFERENCES Member(member_id),
+ FOREIGN KEY(title_id) REFERENCES Title(title_id), FOREIGN KEY(assigned_copy_id) REFERENCES BookCopy(copy_id)
+);
+CREATE TABLE Charge (
+ charge_id INT AUTO_INCREMENT PRIMARY KEY, direct_member_id INT, loan_id INT, charge_type VARCHAR(24) NOT NULL,
+ assessed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, amount DECIMAL(12,2) NOT NULL,
+ FOREIGN KEY(direct_member_id) REFERENCES Member(member_id), FOREIGN KEY(loan_id) REFERENCES Loan(loan_id),
+ CHECK((direct_member_id IS NULL)<>(loan_id IS NULL)), CHECK(amount>0)
+);
+CREATE TABLE Payment (
+ payment_id INT AUTO_INCREMENT PRIMARY KEY, charge_id INT NOT NULL, receipt_number VARCHAR(40) NOT NULL UNIQUE,
+ amount DECIMAL(12,2) NOT NULL, method VARCHAR(12) NOT NULL, received_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ received_by INT NOT NULL, FOREIGN KEY(charge_id) REFERENCES Charge(charge_id),
+ FOREIGN KEY(received_by) REFERENCES UserAccount(account_id), CHECK(amount>0)
+);
+CREATE TABLE Adjustment (
+ adjustment_id INT AUTO_INCREMENT PRIMARY KEY, charge_id INT NOT NULL, amount_delta DECIMAL(12,2) NOT NULL,
+ reason VARCHAR(300) NOT NULL, approved_by INT NOT NULL, approved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(charge_id) REFERENCES Charge(charge_id), FOREIGN KEY(approved_by) REFERENCES UserAccount(account_id)
+);
+CREATE VIEW LoanDetails AS
+ SELECT l.*,m.card_number,m.full_name,c.accession_number,c.title_id,t.title,
+ COALESCE((SELECT MAX(new_due_on) FROM Renewal WHERE loan_id=l.loan_id),initial_due_on) due_on,
+ (SELECT COUNT(*) FROM Renewal WHERE loan_id=l.loan_id) renewals
+ FROM Loan l JOIN Member m USING(member_id) JOIN BookCopy c USING(copy_id) JOIN Title t USING(title_id);
+CREATE VIEW Balances AS
+ SELECT ch.*,COALESCE(ch.direct_member_id,l.member_id) member_id,l.accession_number,
+ ch.amount-COALESCE((SELECT SUM(amount) FROM Payment WHERE charge_id=ch.charge_id),0)
+ +COALESCE((SELECT SUM(amount_delta) FROM Adjustment WHERE charge_id=ch.charge_id),0) balance
+ FROM Charge ch LEFT JOIN LoanDetails l USING(loan_id);

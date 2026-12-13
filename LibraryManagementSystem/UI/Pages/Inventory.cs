@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -78,6 +79,8 @@ namespace LibraryManagementSystem.UI.Pages
         {
             var copy = copiesGrid.CurrentRow?.Tag as CatalogCopy;
             if (copy == null) { searchField.Focus(); return; }
+            Services.IInventoryService service = Services.App.Catalog;
+            service.Verify(copy.Accession,shelfField.Text.Trim(),statusField.Text.Trim());
             copy.Shelf = shelfField.Text.Trim();
             copy.Status = statusField.Text.Trim();
             RefreshCopies(copy);

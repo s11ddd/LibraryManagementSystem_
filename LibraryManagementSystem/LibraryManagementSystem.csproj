@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -44,6 +44,7 @@
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" />
@@ -51,7 +52,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="UI\Authentication\PreviewAccount.cs" />
     <Compile Include="UI\Dialogs\PasswordVisibility.cs" />
     <Compile Include="UI\Authentication\LoginFieldsWindow.cs" />
     <Compile Include="UI\Pages\CatalogPanels\CatalogButtonAppearance.cs" />
@@ -127,6 +127,10 @@
       <DependentUpon>BorrowingSlip.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
+    <Compile Include="UI\PrintOutput.cs" />
+    <Compile Include="UI\Dialogs\PasswordDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="UI\Authentication\LoginForm.cs">
       <SubType>Form</SubType>
@@ -233,7 +237,6 @@
     <EmbeddedResource Include="UI\Pages\Fines.resx">
       <DependentUpon>Fines.cs</DependentUpon>
     </EmbeddedResource>
-    <Compile Include="UI\Pages\FineCharge.cs" />
     <Compile Include="UI\Dialogs\WaiveFineDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -246,7 +249,6 @@
     <Compile Include="UI\Pages\Inventory.Designer.cs">
       <DependentUpon>Inventory.cs</DependentUpon>
     </Compile>
-    <Compile Include="UI\Pages\MemberPanels\MemberDetails.cs" />
     <EmbeddedResource Include="UI\Pages\Member.resx">
       <DependentUpon>Member.cs</DependentUpon>
     </EmbeddedResource>
@@ -369,8 +371,6 @@
     </Compile>
     <Compile Include="UI\Pages\Catalog.Designer.cs">
       <DependentUpon>Catalog.cs</DependentUpon>
-    </Compile>
-    <Compile Include="UI\Pages\CatalogPanels\CatalogTitle.cs">
     </Compile>
     <Compile Include="UI\Pages\Catalog.cs">
       <SubType>UserControl</SubType>
@@ -537,9 +537,11 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Data\" />
-    <Folder Include="Models\" />
-    <Folder Include="Services\" />
+    <Compile Include="Data\*.cs;Models\*.cs;Services\*.cs" />
+    <None Include="Database\*.sql" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="System.IO.Compression" />
+    <PackageReference Include="MySql.Data" Version="9.5.0" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
