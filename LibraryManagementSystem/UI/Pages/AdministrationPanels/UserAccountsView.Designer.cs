@@ -153,6 +153,8 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.accountsGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.accountsGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.accountsGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.accountsGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.accountsGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.accountsGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.accountsGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.accountsGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

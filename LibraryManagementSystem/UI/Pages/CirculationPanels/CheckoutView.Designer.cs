@@ -162,6 +162,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.copies.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.copies.GridColor = Color.FromArgb(224, 204, 194);
             this.copies.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.copies.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.copies.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.copies.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.copies.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.copies.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
@@ -306,6 +308,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.blockedLoans.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.blockedLoans.GridColor = Color.FromArgb(224, 204, 194);
             this.blockedLoans.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.blockedLoans.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.blockedLoans.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.blockedLoans.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.blockedLoans.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.blockedLoans.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
@@ -399,6 +403,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.receipt.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.receipt.GridColor = Color.FromArgb(224, 204, 194);
             this.receipt.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.receipt.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);

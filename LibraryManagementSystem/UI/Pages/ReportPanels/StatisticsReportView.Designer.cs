@@ -109,6 +109,8 @@ namespace LibraryManagementSystem.UI.Pages.ReportPanels
             this.results.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.results.GridColor = Color.FromArgb(223, 206, 197);
             this.results.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.results.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.results.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.results.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.results.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.results.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

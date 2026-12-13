@@ -28,7 +28,7 @@ namespace LibraryManagementSystem.UI.Pages
             dailyCards.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             totalsPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             overduePanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-            loanTable.ScrollBars = ScrollBars.Vertical;
+            TableAppearance.Apply(loanTable, dividersOnly: true);
             SizeChanged += delegate { ResizeLoans(); };
             Load += delegate
             {
