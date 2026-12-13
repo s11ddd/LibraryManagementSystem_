@@ -538,7 +538,28 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Data\*.cs;Models\*.cs;Services\*.cs" />
+    <Compile Include="Data\CatalogData.cs" />
+    <Compile Include="Data\CirculationData.cs" />
+    <Compile Include="Data\FineData.cs" />
+    <Compile Include="Data\MemberData.cs" />
+    <Compile Include="Data\MySqlHelper.cs" />
+    <Compile Include="Data\ReportData.cs" />
+    <Compile Include="Data\UserData.cs" />
+    <Compile Include="Models\BorrowerPreview.cs" />
+    <Compile Include="Models\CatalogTitle.cs" />
+    <Compile Include="Models\FineCharge.cs" />
+    <Compile Include="Models\Loan.cs" />
+    <Compile Include="Models\MemberDetails.cs" />
+    <Compile Include="Models\User.cs" />
+    <Compile Include="Services\AdministrationService.cs" />
+    <Compile Include="Services\AuthenticationService.cs" />
+    <Compile Include="Services\CatalogImport.cs" />
+    <Compile Include="Services\CatalogService.cs" />
+    <Compile Include="Services\CirculationService.cs" />
+    <Compile Include="Services\FineService.cs" />
+    <Compile Include="Services\LibraryService.cs" />
+    <Compile Include="Services\MemberService.cs" />
+    <Compile Include="Services\ReportService.cs" />
     <None Include="Database\*.sql" />
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.IO.Compression" />
