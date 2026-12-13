@@ -91,6 +91,7 @@ namespace LibraryManagementSystem.UI.Pages.ReportPanels
             this.results.AllowUserToAddRows = false;
             this.results.AllowUserToDeleteRows = false;
             this.results.AllowUserToResizeRows = false;
+            this.results.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.results.RowHeadersVisible = false;
             this.results.ReadOnly = true;
             this.results.MultiSelect = false;

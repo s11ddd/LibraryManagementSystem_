@@ -97,6 +97,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.AllowUserToAddRows = false;
             this.TitlesGrid.AllowUserToDeleteRows = false;
             this.TitlesGrid.AllowUserToResizeRows = false;
+            this.TitlesGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.TitlesGrid.RowHeadersVisible = false;
             this.TitlesGrid.ReadOnly = true;
             this.TitlesGrid.MultiSelect = false;

@@ -39,6 +39,7 @@ namespace LibraryManagementSystem.UI.Pages.MyAccountPanels
             this.records.AllowUserToAddRows = false;
             this.records.AllowUserToDeleteRows = false;
             this.records.AllowUserToResizeRows = false;
+            this.records.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.records.ReadOnly = true;
             this.records.RowHeadersVisible = false;
             this.records.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
