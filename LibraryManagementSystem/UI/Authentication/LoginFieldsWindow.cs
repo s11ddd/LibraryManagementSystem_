@@ -18,6 +18,7 @@ namespace LibraryManagementSystem.UI.Authentication
         public event EventHandler SignInRequested;
         private readonly TextBox address = new TextBox();
         private readonly PasswordBox firstSecret = new PasswordBox();
+        private Button firstEye;
         internal string NewPassword => address.Visibility == Visibility.Visible ? address.Text : firstSecret.Password;
         private readonly PasswordBox secret = new PasswordBox();
         private readonly TextBox plain = new TextBox { Visibility = Visibility.Collapsed };
@@ -51,7 +52,7 @@ namespace LibraryManagementSystem.UI.Authentication
             {
                 address.Visibility = Visibility.Collapsed;
                 AddField(email, firstSecret, address);
-                var firstEye = AddEye(firstSecret, address, "new password");
+                firstEye = AddEye(firstSecret, address, "new password");
                 Canvas.SetLeft(firstEye, reveal.Left);
                 Canvas.SetTop(firstEye, email.Top + (email.Height - reveal.Height) / 2);
                 firstEye.Width = reveal.Width;
@@ -111,12 +112,20 @@ namespace LibraryManagementSystem.UI.Authentication
         {
             feedback.Text = "";
             address.Clear();
+            firstSecret.Clear();
             secret.Clear();
             plain.Clear();
             plain.Visibility = Visibility.Collapsed;
             secret.Visibility = Visibility.Visible;
             eye.Content = Eye("hide");
             System.Windows.Automation.AutomationProperties.SetName(eye, "Show password");
+            if (firstEye != null)
+            {
+                address.Visibility = Visibility.Collapsed;
+                firstSecret.Visibility = Visibility.Visible;
+                firstEye.Content = Eye("hide");
+                System.Windows.Automation.AutomationProperties.SetName(firstEye, "Show new password");
+            }
         }
 
         private static void ApplyDesignerFont(Control control, System.Drawing.Font font)

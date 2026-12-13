@@ -10,6 +10,7 @@ namespace LibraryManagementSystem.Services
     internal interface IMemberService
     {
         List<MemberDetails> Members();
+        List<string> SelectableMemberTypes();
         string SaveMember(MemberDetails member);
     }
 
@@ -20,6 +21,9 @@ namespace LibraryManagementSystem.Services
         internal DataTable MyLoans() => Run((db, u) => db.Loans(u.MemberId), Access.Member);
 
         internal static string Date(object value) => value == DBNull.Value ? "" : Convert.ToDateTime(value).ToString("yyyy-MM-dd");
+
+        public List<string> SelectableMemberTypes() => Run((db, u) =>
+            db.SelectableMemberTypes().AsEnumerable().Select(row => (string)row["type_name"]).ToList());
 
         public List<MemberDetails> Members() => Run((db, u) =>
         {
@@ -58,8 +62,9 @@ namespace LibraryManagementSystem.Services
         public string SaveMember(MemberDetails m)
         {
             Require(!string.IsNullOrWhiteSpace(m.FullName) && !string.IsNullOrWhiteSpace(m.MemberId)
-                && !string.IsNullOrWhiteSpace(m.MemberType) && System.Text.RegularExpressions.Regex.IsMatch(m.Email ?? "", @"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
-                "Enter a name, member ID, configured type and valid email.");
+                && (m.MemberType == "Student" || m.MemberType == "Faculty")
+                && System.Text.RegularExpressions.Regex.IsMatch(m.Email ?? "", @"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
+                "Enter a name, member ID, Student or Faculty type, and valid email.");
             if (!DateTime.TryParse(m.Registered, out var start) || !DateTime.TryParse(m.Expires, out var end) || end < start)
                 throw new LibraryException("Check registration and expiry dates (yyyy-MM-dd).");
             Require(m.Id == 0 || new[] { "Active", "Inactive", "Suspended" }.Contains(m.Status), "Use Active, Inactive or Suspended.");

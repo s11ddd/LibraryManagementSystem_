@@ -27,10 +27,19 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
         internal event Action<bool> SaveRequested;
         internal event Action CancelRequested;
 
+        internal void SetMemberTypes(System.Collections.Generic.IEnumerable<string> types)
+        {
+            memberType.Items.Clear();
+            foreach (var type in types)
+                if (type == "Student" || type == "Faculty") memberType.Items.Add(type);
+        }
+
         internal void Display(MemberDetails record)
         {
+            SetMemberTypes(Services.App.Member.SelectableMemberTypes());
             fullName.Text = record.FullName;
-            memberType.Text = record.MemberType;
+            memberType.SelectedItem = record.MemberType != null && memberType.Items.Contains(record.MemberType)
+                ? record.MemberType : null;
             phone.Text = record.ContactNumber;
             email.Text = record.Email;
             address.Text = record.Address;
@@ -43,7 +52,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
         internal void CopyTo(MemberDetails record)
         {
             record.FullName = fullName.Text.Trim();
-            record.MemberType = memberType.Text.Trim();
+            record.MemberType = memberType.SelectedItem?.ToString();
             record.ContactNumber = phone.Text.Trim();
             record.Email = email.Text.Trim();
             record.Address = address.Text.Trim();

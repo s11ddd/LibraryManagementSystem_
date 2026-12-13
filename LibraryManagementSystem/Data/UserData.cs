@@ -26,13 +26,15 @@ namespace LibraryManagementSystem.Data
                 VALUES(@p0,@p1,@p2,@p3,@p4,@p5,1)", name, display ?? name, hash, role, enabled, member);
 
         internal DataTable Accounts() =>
-            Query("SELECT account_id,login_email,role,IF(enabled,'Active','Inactive') status FROM UserAccount ORDER BY login_email");
+            Query(@"SELECT account_id,login_email,role,IF(enabled,'Active','Inactive') status
+                FROM UserAccount WHERE role IN (@p0,@p1) ORDER BY login_email", "Librarian", "Library Staff");
 
         internal int UpdateAccount(int id, string email, string role, bool enabled)
         {
+            if (role != "Librarian" && role != "Library Staff")
+                throw new LibraryException("Employee accounts must remain Librarian or Library Staff.");
             var row = One("SELECT member_id FROM UserAccount WHERE account_id=@p0 FOR UPDATE", id);
-            if (row.IsNull(0) != (role != "Library Member")) throw new LibraryException("Member logins must stay linked to members.");
-            if (!row.IsNull(0)) Execute("UPDATE Member SET email=@p0 WHERE member_id=@p1", email, row[0]);
+            if (!row.IsNull(0)) throw new LibraryException("Member logins are managed from Members.");
             return Execute("UPDATE UserAccount SET login_email=@p0,role=@p1,enabled=@p2 WHERE account_id=@p3", email, role, enabled, id);
         }
 

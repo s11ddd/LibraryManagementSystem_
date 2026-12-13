@@ -29,7 +29,7 @@ namespace LibraryManagementSystem.Services
 
         internal void SaveAccount(int id, string name, string role, string status, string password = null)
         {
-            Require(name.Length > 0 && (role == "Library Staff" || role == "Librarian" || (id > 0 && role == "Library Member")),
+            Require(name.Length > 0 && (role == "Library Staff" || role == "Librarian"),
                 "Enter a login and role (Library Staff or Librarian).");
             Require(status == "Active" || status == "Inactive", "Enter Active or Inactive.");
             string hash = id == 0 ? AuthenticationService.Hash(password) : null;

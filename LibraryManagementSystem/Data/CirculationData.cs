@@ -8,14 +8,19 @@ namespace LibraryManagementSystem.Data
 {
     internal sealed partial class Repository
     {
-        internal DataRow Borrower(string card, int id = 0)
-        {
-            var member = One(@"SELECT member_id FROM Member WHERE card_number=@p0 OR member_id=@p1 FOR UPDATE", card ?? "", id);
-            return One(@"SELECT m.*,p.*,CURDATE() today,
+        private const string BorrowerFacts = @"SELECT m.*,p.*,CURDATE() today,
                 (SELECT COUNT(*) FROM Loan WHERE member_id=m.member_id AND returned_at IS NULL) borrowed,
                 EXISTS(SELECT 1 FROM LoanDetails WHERE member_id=m.member_id AND returned_at IS NULL AND due_on<CURDATE()) overdue,
                 COALESCE((SELECT SUM(balance) FROM Balances WHERE member_id=m.member_id),0) outstanding
-                FROM Member m JOIN MemberType p USING(member_type_id) WHERE m.member_id=@p0", member[0]);
+                FROM Member m JOIN MemberType p USING(member_type_id)";
+
+        internal DataRow FindBorrower(string card) =>
+            Query(BorrowerFacts + " WHERE m.card_number=@p0", card).AsEnumerable().SingleOrDefault();
+
+        internal DataRow Borrower(string card, int id = 0)
+        {
+            var member = One(@"SELECT member_id FROM Member WHERE card_number=@p0 OR member_id=@p1 FOR UPDATE", card ?? "", id);
+            return One(BorrowerFacts + " WHERE m.member_id=@p0", member[0]);
         }
 
         internal DataTable OpenLoans(string card, string accession) =>

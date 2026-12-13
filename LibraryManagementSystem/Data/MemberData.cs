@@ -16,9 +16,14 @@ namespace LibraryManagementSystem.Data
         internal DataTable Loans(int? member = null) => Query(@"SELECT l.* FROM LoanDetails l
             WHERE @p0 IS NULL OR l.member_id=@p0 ORDER BY checked_out_at DESC", member);
 
+        internal DataTable SelectableMemberTypes() =>
+            Query(@"SELECT type_name FROM MemberType WHERE type_name IN (@p0,@p1)
+                ORDER BY CASE type_name WHEN @p0 THEN 0 ELSE 1 END", "Student", "Faculty");
+
         internal int SaveMember(MemberDetails m, DateTime registered, DateTime expires)
         {
-            var type = One("SELECT member_type_id FROM MemberType WHERE type_name=@p0", m.MemberType)[0];
+            var type = One(@"SELECT member_type_id FROM MemberType
+                WHERE type_name=@p0 AND type_name IN (@p1,@p2)", m.MemberType, "Student", "Faculty")[0];
             if (m.Id == 0)
                 return Execute(@"INSERT INTO Member(card_number,member_type_id,full_name,email,phone,address,registered_on,expires_on,status)
                     VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,'Active')", m.MemberId, type, m.FullName, m.Email, m.ContactNumber, m.Address, registered, expires);

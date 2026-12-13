@@ -9,6 +9,7 @@ namespace LibraryManagementSystem.Services
 {
     internal interface ICirculationService
     {
+        BorrowerPreview LookupBorrower(string card);
         Loan Checkout(string card, string accession, bool confirm);
         List<Loan> OpenLoans(string card, string accession);
         FineCharge Return(Loan selected);
@@ -25,15 +26,39 @@ namespace LibraryManagementSystem.Services
     {
         internal CirculationService(IStore store, IAuthenticationService auth) : base(store, auth) { }
 
-        private static void Eligible(DataRow m, bool checkout)
+        private static string EligibilityIssue(DataRow m, bool checkout)
         {
             var today = (DateTime)m["today"];
-            Require((string)m["status"] == "Active" && (DateTime)m["registered_on"] <= today && (DateTime)m["expires_on"] >= today,
-                "Membership is inactive or expired.");
-            Require(!Convert.ToBoolean(m["overdue"]), "Return overdue books first.");
-            Require(Convert.ToDecimal(m["outstanding"]) <= (decimal)m["allowed_balance"], "Unpaid fines exceed the policy limit.");
-            if (checkout) Require(Convert.ToInt32(m["borrowed"]) < (int)m["max_loans"], "Borrowing limit reached.");
+            if ((string)m["status"] != "Active") return "Checkout blocked · Membership is inactive";
+            if ((DateTime)m["expires_on"] < today) return "Membership has expired";
+            if ((DateTime)m["registered_on"] > today) return "Membership is not yet active";
+            if (Convert.ToBoolean(m["overdue"])) return "Checkout blocked · Member has overdue books";
+            if (Convert.ToDecimal(m["outstanding"]) > (decimal)m["allowed_balance"])
+                return "Checkout blocked · Outstanding fines exceed the allowed balance";
+            if (checkout && Convert.ToInt32(m["borrowed"]) >= (int)m["max_loans"])
+                return "Checkout blocked · Borrowing limit reached";
+            return null;
         }
+
+        private static void Eligible(DataRow m, bool checkout)
+        {
+            var issue = EligibilityIssue(m, checkout);
+            Require(issue == null, issue);
+        }
+
+        public BorrowerPreview LookupBorrower(string card) => Run((db, u) =>
+        {
+            var row = db.FindBorrower((card ?? "").Trim());
+            if (row == null) return null;
+            return new BorrowerPreview {
+                FullName = (string)row["full_name"],
+                MemberType = (string)row["type_name"],
+                Status = (string)row["status"],
+                Borrowed = Convert.ToInt32(row["borrowed"]),
+                MaximumBooks = (int)row["max_loans"],
+                Restriction = EligibilityIssue(row, true)
+            };
+        });
 
         public Loan Checkout(string card, string accession, bool confirm) => Run((db, u) =>
         {
