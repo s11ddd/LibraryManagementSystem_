@@ -17,7 +17,11 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Dashboard()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            loanTable.ScrollBars = ScrollBars.Vertical;
+            SizeChanged += delegate { ResizeLoans(); };
+            ResizeLoans();
             reportsButton.Click += delegate { ReportsRequested?.Invoke(this, EventArgs.Empty); };
             circulationButton.Click += delegate { CirculationRequested?.Invoke(this, EventArgs.Empty); };
             foreach (Panel card in new[] { checkoutsCard, returnsCard, loansCard, overdueCard })
@@ -26,6 +30,15 @@ namespace LibraryManagementSystem.UI.Pages
             RoundedCorners.Apply(overduePanel, 11);
             RoundedCorners.Apply(circulationButton, 6);
             RoundedCorners.Apply(reportsButton, 6);
+        }
+
+        private void ResizeLoans()
+        {
+            reportsButton.Left = notifications.Left - 8 - reportsButton.Width;
+            circulationButton.Left = reportsButton.Left - 9 - circulationButton.Width;
+            heading.Width = circulationButton.Left - heading.Left - 4;
+            overduePanel.Height = Math.Max(170, ClientSize.Height - overduePanel.Top - 34);
+            loanTable.Height = overduePanel.Height - loanTable.Top - 19;
         }
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -14,14 +14,20 @@ namespace LibraryManagementSystem.UI
 
             // Windows clips child windows to whole pixels. Leave a narrow band
             // around that clip for the parent to blend against its own background.
+            void InvalidateEdge(object sender, EventArgs args)
+            {
+                // Moving or highlighting a button doesn't change its shape.
+                if (previousBounds != control.Bounds) parent.Invalidate(previousBounds);
+                previousBounds = control.Bounds;
+                parent.Invalidate(previousBounds);
+            }
+
             void UpdateClip(object sender, EventArgs args)
             {
-                Region previous = control.Region;
+                if (control.ClientSize.Width <= 3 || control.ClientSize.Height <= 3) return;
                 using (var clip = Outline(control.ClientSize, radius, 1.5f))
                     control.Region = new Region(clip);
-                previous?.Dispose();
-                parent.Invalidate(Rectangle.Union(previousBounds, control.Bounds));
-                previousBounds = control.Bounds;
+                InvalidateEdge(sender, args);
             }
 
             void PaintEdge(object sender, PaintEventArgs args)
@@ -46,10 +52,19 @@ namespace LibraryManagementSystem.UI
                 finally { g.Restore(state); }
             }
 
+            control.ParentChanged += delegate
+            {
+                parent.Paint -= PaintEdge;
+                if (control.Parent == null) return;
+                parent = control.Parent;
+                parent.Paint += PaintEdge;
+                previousBounds = control.Bounds;
+                parent.Invalidate(previousBounds);
+            };
             parent.Paint += PaintEdge;
             control.SizeChanged += UpdateClip;
-            control.LocationChanged += UpdateClip;
-            control.BackColorChanged += UpdateClip;
+            control.LocationChanged += InvalidateEdge;
+            control.BackColorChanged += InvalidateEdge;
             control.Disposed += delegate { parent.Paint -= PaintEdge; };
             UpdateClip(control, EventArgs.Empty);
         }

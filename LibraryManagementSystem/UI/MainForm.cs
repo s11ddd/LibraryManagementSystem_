@@ -14,6 +14,20 @@ namespace LibraryManagementSystem.UI
     {
         private Menus.StaffMenu staffMenu;
 
+        // Paint the sidebar, page and nested controls together so switching
+        // pages never exposes the host background between child repaints.
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int WS_EX_COMPOSITED = 0x02000000;
+                var parameters = base.CreateParams;
+                if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+                    parameters.ExStyle |= WS_EX_COMPOSITED;
+                return parameters;
+            }
+        }
+
         internal static MainForm CreateMemberPreview()
         {
             var form = new MainForm();
@@ -99,7 +113,17 @@ namespace LibraryManagementSystem.UI
 
         private void ShowPage(Control selected)
         {
-            foreach (Control page in pageHost.Controls) page.Visible = page == selected;
+            pageHost.SuspendLayout();
+            try
+            {
+                selected.Visible = true;
+                foreach (Control page in pageHost.Controls)
+                    if (page != selected) page.Visible = false;
+            }
+            finally
+            {
+                pageHost.ResumeLayout(true);
+            }
             if (staffMenu != null)
             {
                 var section = selected == members ? Menus.StaffSection.Members :

@@ -11,6 +11,7 @@ namespace LibraryManagementSystem.UI.Dialogs
 
         public WaiveFineDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(summary, 7);
             RoundedCorners.Apply(BackButton, 7);

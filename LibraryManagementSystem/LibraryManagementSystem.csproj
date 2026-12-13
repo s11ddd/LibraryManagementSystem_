@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -54,6 +54,46 @@
     <Compile Include="UI\Authentication\LoginFieldsWindow.cs" />
     <Compile Include="UI\Pages\CatalogPanels\CatalogButtonAppearance.cs" />
     <Compile Include="UI\RoundedCorners.cs" />
+    <Compile Include="UI\WorkspaceLayout.cs" />
+    <Compile Include="UI\Menus\Sidebar.cs" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Administration.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\AdministrationActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Catalog.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\CatalogActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Circulation.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\CirculationActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Dashboard.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\DashboardActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Fines.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\FinesActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Inventory.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\InventoryActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Members.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\MembersActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Myaccount.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\MyaccountActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Reports.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\ReportsActive.png" />
+    <EmbeddedResource Include="Assets\icons\Navigation\Signout.png" />
+    <None Include="Assets\icons\Navigation\Administration.svg" />
+    <None Include="Assets\icons\Navigation\AdministrationActive.svg" />
+    <None Include="Assets\icons\Navigation\Catalog.svg" />
+    <None Include="Assets\icons\Navigation\CatalogActive.svg" />
+    <None Include="Assets\icons\Navigation\Circulation.svg" />
+    <None Include="Assets\icons\Navigation\CirculationActive.svg" />
+    <None Include="Assets\icons\Navigation\Dashboard.svg" />
+    <None Include="Assets\icons\Navigation\DashboardActive.svg" />
+    <None Include="Assets\icons\Navigation\Fines.svg" />
+    <None Include="Assets\icons\Navigation\FinesActive.svg" />
+    <None Include="Assets\icons\Navigation\Inventory.svg" />
+    <None Include="Assets\icons\Navigation\InventoryActive.svg" />
+    <None Include="Assets\icons\Navigation\Members.svg" />
+    <None Include="Assets\icons\Navigation\MembersActive.svg" />
+    <None Include="Assets\icons\Navigation\Myaccount.svg" />
+    <None Include="Assets\icons\Navigation\MyaccountActive.svg" />
+    <None Include="Assets\icons\Navigation\Reports.svg" />
+    <None Include="Assets\icons\Navigation\ReportsActive.svg" />
+    <None Include="Assets\icons\Navigation\Signout.svg" />
     <EmbeddedResource Include="UI\Pages\Circulation.resx">
       <DependentUpon>Circulation.cs</DependentUpon>
     </EmbeddedResource>
@@ -75,6 +115,7 @@
     <Compile Include="UI\Pages\CirculationPanels\RenewView.Designer.cs">
       <DependentUpon>RenewView.cs</DependentUpon>
     </Compile>
+    <Compile Include="UI\DialogBackdrop.cs" />
     <Compile Include="UI\Dialogs\CirculationDialogShape.cs" />
     <Compile Include="UI\Dialogs\BorrowingSlip.cs">
       <SubType>Form</SubType>

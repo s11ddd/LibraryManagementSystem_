@@ -8,6 +8,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public MemberLoginDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(view, 6);
             RoundedCorners.Apply(close, 6);

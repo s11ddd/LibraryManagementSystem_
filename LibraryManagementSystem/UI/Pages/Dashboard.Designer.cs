@@ -70,7 +70,7 @@
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.heading.Name = "heading";
             this.heading.Location = new System.Drawing.Point(32, 31);
-            this.heading.Size = new System.Drawing.Size(490, 48);
+            this.heading.Size = new System.Drawing.Size(240, 48);
             this.heading.BackColor = System.Drawing.Color.Transparent;
             this.heading.Text = "Dashboard";
             this.heading.Font = new System.Drawing.Font("Geist", 25F, System.Drawing.FontStyle.Bold);
@@ -289,7 +289,8 @@
             this.dateColumn.FillWeight = 28F;
             this.loanTable.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.memberColumn, this.titleColumn, this.dateColumn });
             this.circulationButton.Name = "circulationButton";
-            this.circulationButton.Location = new System.Drawing.Point(19, 191);
+            this.circulationButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.circulationButton.Location = new System.Drawing.Point(437, 44);
             this.circulationButton.Size = new System.Drawing.Size(148, 35);
             this.circulationButton.BackColor = System.Drawing.Color.FromArgb(112, 31, 56);
             this.circulationButton.Text = "Open circulation";
@@ -300,7 +301,8 @@
             this.circulationButton.FlatAppearance.BorderSize = 0;
             this.circulationButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.reportsButton.Name = "reportsButton";
-            this.reportsButton.Location = new System.Drawing.Point(177, 191);
+            this.reportsButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.reportsButton.Location = new System.Drawing.Point(593, 44);
             this.reportsButton.Size = new System.Drawing.Size(125, 35);
             this.reportsButton.BackColor = System.Drawing.Color.FromArgb(247, 237, 228);
             this.reportsButton.Text = "View reports";
@@ -362,8 +364,8 @@
             this.Controls.Add(this.overduePanel);
             this.overduePanel.Controls.Add(this.overdueTitle);
             this.overduePanel.Controls.Add(this.loanTable);
-            this.overduePanel.Controls.Add(this.circulationButton);
-            this.overduePanel.Controls.Add(this.reportsButton);
+            this.Controls.Add(this.circulationButton);
+            this.Controls.Add(this.reportsButton);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ResumeLayout(false);
         }

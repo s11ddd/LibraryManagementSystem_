@@ -7,6 +7,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public ConfirmReservation()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(BackButton, 7);
             RoundedCorners.Apply(confirmButton, 7);

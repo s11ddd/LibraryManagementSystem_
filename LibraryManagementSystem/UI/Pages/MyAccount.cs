@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Pages.MyAccountPanels;
 
@@ -15,12 +15,14 @@ namespace LibraryManagementSystem.UI.Pages
 
         public MyAccount()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             AddAccountView(history, "history");
             AddAccountView(fines, "fines");
             AddAccountView(reservations, "reservations");
             AddAccountView(catalogSearch, "catalogSearch");
             InitializeMemberCatalog();
+            WorkspaceLayout.Attach(this, currentLoans, history, fines, reservations, catalogSearch, titleDetails, reserveTitle, reservationConfirmed);
             RoundedCorners.Apply(currentLoans, 12);
             foreach (Control item in new Control[] { CurrentLoansButton, HistoryButton, ReservationsButton, balance, SearchCatalogButton, ViewFinesButton })
                 RoundedCorners.Apply(item, 7);

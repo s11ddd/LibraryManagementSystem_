@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -15,7 +15,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Administration()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             policyFields = new[] { rules.maximumBooksField, rules.loanDaysField, rules.renewalsField, rules.dailyRateField, rules.maximumFineField, rules.privilegeField, rules.fineLimitField };
             rules.accountsTab.Click += delegate { ShowPanel(accounts); };
@@ -40,8 +42,6 @@ namespace LibraryManagementSystem.UI.Pages
             heading.Text = panel == rules ? "Administration" : "User accounts";
             confirmation.Text = message;
             confirmation.Visible = message.Length > 0;
-            panel.Top = message.Length > 0 ? 74 : 25;
-            workspace.Height = panel.Bottom + 24;
         }
 
         private void RestoreRules()
@@ -97,7 +97,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new AddUserAccountDialog())
             {
                 dialog.UsernameTaken = candidate => UsernameTaken(candidate, null);
-                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 string name = dialog.UsernameField.Text.Trim();
                 string role = dialog.RoleField.Text.Trim();
                 string status = dialog.StatusField.Text.Trim();
@@ -105,7 +105,6 @@ namespace LibraryManagementSystem.UI.Pages
                 int index = grid.Rows.Add(name, role, status);
                 grid.CurrentCell = grid.Rows[index].Cells[0];
                 LoadSelection();
-                accounts.ResizeForRows();
                 ShowPanel(accounts, "Account " + name + " created \u00b7 " + role + " \u00b7 " + status);
             }
         }

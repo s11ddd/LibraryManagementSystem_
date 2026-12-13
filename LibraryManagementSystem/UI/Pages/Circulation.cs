@@ -8,7 +8,9 @@ namespace LibraryManagementSystem.UI.Pages
     {
         public Circulation()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var button in new[] { checkout, returns, renew }) RoundedCorners.Apply(button, 6);
             checkoutView.LayoutRequested += SetWorkspace;
@@ -23,13 +25,10 @@ namespace LibraryManagementSystem.UI.Pages
         internal FineCharge ReturnCharge => returnView.ReturnCharge;
         public event EventHandler PaymentRequested;
 
-        private void SetWorkspace(string title, int contentHeight, bool showTabs)
+        private void SetWorkspace(string title, bool showTabs)
         {
             heading.Text = title;
             checkout.Visible = returns.Visible = renew.Visible = showTabs;
-            processPanel.Top = showTabs ? 75 : 24;
-            processPanel.Height = contentHeight;
-            workspace.Height = processPanel.Bottom + 24;
         }
 
         internal void OpenForMember(MemberCirculationAction action, MemberPanels.MemberDetails member)

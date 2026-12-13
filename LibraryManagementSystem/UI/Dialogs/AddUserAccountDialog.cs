@@ -10,6 +10,7 @@ namespace LibraryManagementSystem.UI.Dialogs
 
         public AddUserAccountDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             foreach (Control box in new[] { UsernameBox, TemporaryPasswordBox, RoleBox, StatusBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));

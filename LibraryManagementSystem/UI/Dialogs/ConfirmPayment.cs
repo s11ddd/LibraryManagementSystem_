@@ -6,6 +6,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public ConfirmPayment()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(summary, 7);
             RoundedCorners.Apply(BackButton, 7);

@@ -20,7 +20,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             payment.Click += delegate { PaymentRequested?.Invoke(this, EventArgs.Empty); };
         }
 
-        internal event Action<string, int, bool> LayoutRequested;
+        internal event Action<string, bool> LayoutRequested;
 
         public event EventHandler PaymentRequested;
         public string ReturnDate { get; set; }
@@ -41,7 +41,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             accession.Clear();
             memberId.Clear();
             loans.DataSource = null;
-            LayoutRequested?.Invoke("Circulation", 223, true);
+            LayoutRequested?.Invoke("Circulation", true);
         }
 
         private void SelectLoan(object sender, DataGridViewCellEventArgs e)
@@ -53,7 +53,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             {
                 dialog.SetLoan(memberId.Text, Convert.ToString(row.Cells["Title"].Value), copy,
                     Convert.ToString(row.Cells["DueDate"].Value), ReturnDate, AssessedFine);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
             result.Text = "Return recorded · " + copy + " is available";
             receipt.Rows.Clear();
@@ -68,7 +68,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             identifiers.Visible = returnHeading.Visible = loans.Visible = false;
             receiptPanel.BringToFront();
             receiptPanel.Show();
-            LayoutRequested?.Invoke("Return receipt", 182, false);
+            LayoutRequested?.Invoke("Return receipt", false);
         }
 
     }

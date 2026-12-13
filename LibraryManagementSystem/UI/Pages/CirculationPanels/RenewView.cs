@@ -26,7 +26,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             };
         }
 
-        internal event Action<string, int, bool> LayoutRequested;
+        internal event Action<string, bool> LayoutRequested;
 
         public string NewDueDate { get; set; }
         public string RenewalsAfterConfirmation { get; set; }
@@ -36,7 +36,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             loanPanel.Hide();
             borrowerHeading.Visible = searchLabel.Visible = searchBox.Visible = members.Visible = true;
             search.Clear();
-            LayoutRequested?.Invoke("Circulation", 215, true);
+            LayoutRequested?.Invoke("Circulation", true);
         }
 
         private void SelectMember(object sender, DataGridViewCellEventArgs e)
@@ -54,9 +54,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         {
             saved.Visible = showSaved;
             reviewPanel.Visible = back.Visible = confirm.Visible = false;
-            loansHeading.Top = showSaved ? 106 : 74;
-            loans.Top = showSaved ? 143 : 111;
-            LayoutRequested?.Invoke("Circulation", showSaved ? 247 : 215, true);
+            LayoutRequested?.Invoke("Circulation", true);
         }
 
         private void ReviewLoan(object sender, DataGridViewCellEventArgs e)
@@ -74,7 +72,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             proposed.Text = NewDueDate;
             after.Text = RenewalsAfterConfirmation;
             reviewPanel.Visible = back.Visible = confirm.Visible = true;
-            LayoutRequested?.Invoke("Review renewal", 364, true);
+            LayoutRequested?.Invoke("Review renewal", true);
         }
 
     }

@@ -35,12 +35,12 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
                 using (var dialog = new Dialogs.BorrowingSlip())
                 {
                     dialog.SetSlip(memberId.Text, accession.Text, CurrentTitle, checkoutDate.Text, dueDate.Text);
-                    dialog.ShowDialog(this);
+                    DialogBackdrop.Show(this, dialog.ShowDialog);
                 }
             };
         }
 
-        internal event Action<string, int, bool> LayoutRequested;
+        internal event Action<string, bool> LayoutRequested;
 
         private string CurrentTitle => copies.Rows.Count == 0 ? "" : Convert.ToString(copies.Rows[0].Cells["Title"].Value);
 
@@ -72,7 +72,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             copies.Visible = dates.Visible = confirmCheckout.Visible = clear.Visible = !blocked;
             copyHeading.Text = blocked ? "Loan to resolve" : "Copy details";
             eligibility.Text = blocked ? "Checkout blocked" : "";
-            LayoutRequested?.Invoke("Circulation", blocked ? 287 : 362, true);
+            LayoutRequested?.Invoke("Circulation", true);
         }
 
         private void ShowReceipt()
@@ -84,7 +84,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             identifiers.Visible = eligibilityBar.Visible = copyHeading.Visible = copies.Visible = dates.Visible = confirmCheckout.Visible = clear.Visible = false;
             receiptPanel.BringToFront();
             receiptPanel.Show();
-            LayoutRequested?.Invoke("Checkout complete", 217, false);
+            LayoutRequested?.Invoke("Checkout complete", false);
         }
 
     }

@@ -117,7 +117,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new ConfirmReservation())
             {
                 dialog.SelectedTitle.Text = selectedTitle.Title + " \u00b7 " + selectedTitle.Author;
-                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
             if (reservedTitles.Add(selectedTitle))
                 reservations.records.Rows.Add(selectedTitle.Title, DateTime.Today.ToString("dd MMM yyyy"), "Waiting for a copy");

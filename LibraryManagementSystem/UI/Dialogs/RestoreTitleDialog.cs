@@ -7,6 +7,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public RestoreTitleDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(BackButton, 7);
             RoundedCorners.Apply(RestoreTitleButton, 7);

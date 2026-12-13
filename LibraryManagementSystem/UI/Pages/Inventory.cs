@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -13,7 +13,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Inventory()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (Panel box in new[] { searchBox, stockFilterBox, shelfBox, statusBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
@@ -86,8 +88,6 @@ namespace LibraryManagementSystem.UI.Pages
         {
             confirmation.Text = message ?? "";
             confirmation.Visible = message != null;
-            content.Top = message == null ? 25 : 74;
-            workspace.Height = content.Bottom + 24;
         }
     }
 }

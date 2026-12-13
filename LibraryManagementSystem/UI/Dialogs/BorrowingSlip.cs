@@ -8,6 +8,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public BorrowingSlip()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(memberBox, 6, Color.FromArgb(224, 204, 194));
             RoundedCorners.Apply(accessionBox, 6, Color.FromArgb(224, 204, 194));

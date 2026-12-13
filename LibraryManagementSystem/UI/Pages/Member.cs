@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Pages.MemberPanels;
@@ -14,7 +14,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Member()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             directory.MemberSelected += OpenRecord;
             directory.RegisterRequested += delegate {
@@ -60,7 +62,7 @@ namespace LibraryManagementSystem.UI.Pages
             members.Add(selected);
             if (showLogin)
                 using (var dialog = new Dialogs.MemberLoginDialog())
-                    dialog.ShowDialog(this);
+                    DialogBackdrop.Show(this, dialog.ShowDialog);
             OpenRecord(selected);
         }
 
@@ -83,7 +85,6 @@ namespace LibraryManagementSystem.UI.Pages
         {
             heading.Text = title;
             foreach (Control child in workspace.Controls) child.Visible = child == page;
-            workspace.Height = page.Height + 48;
         }
 
         private void RequestCirculation(MemberCirculationAction action)

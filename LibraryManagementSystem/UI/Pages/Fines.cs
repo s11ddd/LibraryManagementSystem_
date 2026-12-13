@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -17,7 +17,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Fines()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var box in new[] { memberBox, outstandingBox, amountBox, methodBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
@@ -99,7 +101,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new ConfirmPayment())
             {
                 dialog.Display(charge.MemberId + " · " + charge.Description, methodField.Text.Trim(), Outstanding, amount);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
             charge.Balance -= amount;
             RefreshCharges();
@@ -113,7 +115,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new WaiveFineDialog())
             {
                 dialog.Display(charge.MemberId + " · " + charge.Description, Outstanding, charge.Balance);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 charge.Balance -= dialog.Amount;
                 RefreshCharges();
                 SetReceipt($"Waiver recorded · {dialog.Amount:0.00} waived · Remaining balance {Outstanding:0.00}");
@@ -126,9 +128,6 @@ namespace LibraryManagementSystem.UI.Pages
             confirmation.Text = message ?? "";
             confirmation.Visible = lookup.Visible = memberField.ReadOnly = receipt;
             actions.Visible = editRow.Visible = recordPayment.Visible = !receipt;
-            content.Top = receipt ? 74 : 25;
-            content.Height = receipt ? 198 : 324;
-            workspace.Height = content.Bottom + 24;
         }
     }
 }

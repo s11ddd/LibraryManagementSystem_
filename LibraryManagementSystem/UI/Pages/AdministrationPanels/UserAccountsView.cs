@@ -6,16 +6,6 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
 {
     public partial class UserAccountsView : UserControl
     {
-        internal void ResizeForRows()
-        {
-            int extra = accountsGrid.Rows.Count >= 3 ? 37 : 0;
-            accountsGrid.Height = 110 + extra;
-            detailsHeading.Top = 176 + extra;
-            row1.Top = 212 + extra;
-            actions.Top = 287 + extra;
-            Height = 322 + extra;
-        }
-
         public UserAccountsView()
         {
             InitializeComponent();

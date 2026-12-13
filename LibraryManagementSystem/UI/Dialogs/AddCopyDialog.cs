@@ -7,6 +7,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public AddCopyDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(AccessionNumberBox, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(ShelfOrSectionBox, 6, Color.FromArgb(223, 206, 197));

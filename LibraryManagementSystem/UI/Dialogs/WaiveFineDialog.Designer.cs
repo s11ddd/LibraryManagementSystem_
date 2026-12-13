@@ -72,7 +72,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.chargeDescription.BackColor = Color.Transparent;
             this.summary.Name = "summary";
             this.summary.Location = new Point(21, 88);
-            this.summary.Size = new Size(410, 70);
+            this.summary.Size = new Size(407, 70);
             this.summary.BackColor = Color.FromArgb(246, 236, 226);
             this.summaryText0.Name = "summaryText0";
             this.summaryText0.Location = new Point(11, 7);
@@ -131,11 +131,11 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.amountLabel = new Label();
             this.amountLabel.Text = "Amount to waive";
             this.amountLabel.Location = new Point(21, 172);
-            this.amountLabel.Size = new Size(303, 18);
+            this.amountLabel.Size = new Size(407, 18);
             this.amountLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.amountBox = new Panel();
             this.amountBox.Location = new Point(21, 193);
-            this.amountBox.Size = new Size(303, 38);
+            this.amountBox.Size = new Size(407, 38);
             this.amountBox.Padding = new Padding(9, 9, 9, 0);
             this.amountBox.BackColor = Color.FromArgb(255, 253, 250);
             this.amountField = new TextBox();
@@ -150,11 +150,11 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.reasonLabel = new Label();
             this.reasonLabel.Text = "Reason";
             this.reasonLabel.Location = new Point(21, 244);
-            this.reasonLabel.Size = new Size(303, 18);
+            this.reasonLabel.Size = new Size(407, 18);
             this.reasonLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.reasonBox = new Panel();
             this.reasonBox.Location = new Point(21, 265);
-            this.reasonBox.Size = new Size(303, 38);
+            this.reasonBox.Size = new Size(407, 38);
             this.reasonBox.Padding = new Padding(9, 9, 9, 0);
             this.reasonBox.BackColor = Color.FromArgb(255, 253, 250);
             this.reasonField = new TextBox();

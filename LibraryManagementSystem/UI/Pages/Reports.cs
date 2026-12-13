@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -15,7 +15,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Reports()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var button in new[] { circulationTab, membersTab, collectionTab, statisticsTab })
                 RoundedCorners.Apply(button, 7);
@@ -42,11 +44,15 @@ namespace LibraryManagementSystem.UI.Pages
             currentGrid = grid;
             currentReport = report;
             heading.Text = caption;
-            foreach (var section in new UserControl[] { circulation, members, collection, statistics })
-                section.Visible = section == view;
-            bool onCirculation = view == circulation;
-            circulationTab.BackColor = onCirculation ? Color.FromArgb(246, 236, 226) : Color.FromArgb(112, 31, 56);
-            circulationTab.ForeColor = onCirculation ? Color.FromArgb(112, 31, 56) : Color.FromArgb(255, 251, 244);
+            var buttons = new[] { circulationTab, membersTab, collectionTab, statisticsTab };
+            var views = new UserControl[] { circulation, members, collection, statistics };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                bool selected = views[i] == view;
+                views[i].Visible = selected;
+                buttons[i].BackColor = selected ? Color.FromArgb(112, 31, 56) : Color.FromArgb(246, 236, 226);
+                buttons[i].ForeColor = selected ? Color.FromArgb(255, 251, 244) : Color.FromArgb(112, 31, 56);
+            }
             ClearOutput();
         }
 
@@ -83,9 +89,6 @@ namespace LibraryManagementSystem.UI.Pages
         private void SetOutput(bool generated)
         {
             confirmation.Visible = generated;
-            tabs.Top = generated ? 74 : 25;
-            currentView.Top = tabs.Bottom + 16;
-            workspace.Height = currentView.Bottom + 24;
         }
     }
 

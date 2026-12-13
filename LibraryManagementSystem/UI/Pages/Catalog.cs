@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
@@ -18,7 +18,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         public Catalog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             list.NewTitleButton.Click += delegate { StartNewTitle(); };
             list.ArchivedTitlesButton.Click += delegate { ShowArchives(); };
@@ -93,7 +95,7 @@ namespace LibraryManagementSystem.UI.Pages
         {
             using (var picker = new OpenFileDialog { Filter = "CSV or Excel files|*.csv;*.xls;*.xlsx" })
             {
-                if (picker.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, picker.ShowDialog) != DialogResult.OK) return;
                 SetImportPreview(null);
                 importView.CSVOrExcelFileField.Text = picker.FileName;
                 ImportFileSelected?.Invoke(picker.FileName);
@@ -103,14 +105,13 @@ namespace LibraryManagementSystem.UI.Pages
         private void ChooseCover()
         {
             using (var picker = new OpenFileDialog { Filter = "Cover images|*.png;*.jpg;*.jpeg" })
-                if (picker.ShowDialog(this) == DialogResult.OK) details.CoverImageField.Text = picker.FileName;
+                if (DialogBackdrop.Show(this, picker.ShowDialog) == DialogResult.OK) details.CoverImageField.Text = picker.FileName;
         }
 
         private void ShowPanel(UserControl view, string caption)
         {
             heading.Text = caption;
             foreach (Control child in workspace.Controls) child.Visible = child == view;
-            workspace.Height = view.Bottom + 24;
         }
 
         internal void ShowCatalog()
@@ -319,7 +320,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new AddCopyDialog())
             {
                 dialog.SelectedTitle.Text = Byline(draft);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 var copy = new CatalogCopy { Accession = dialog.AccessionNumberField.Text.Trim(),
                     Shelf = dialog.ShelfOrSectionField.Text.Trim(), Status = dialog.CopyStatusField.Text.Trim() };
                 if (copy.Accession.Length == 0) return;
@@ -342,7 +343,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new ArchiveTitleDialog())
             {
                 dialog.SelectedTitle.Text = Byline(selected);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
             selected.Archived = true;
             archivedResult.Confirmation.Text = selected.Title + " archived · Borrowing history retained";
@@ -364,7 +365,7 @@ namespace LibraryManagementSystem.UI.Pages
             using (var dialog = new RestoreTitleDialog())
             {
                 dialog.SelectedTitle.Text = Byline(title);
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
             title.Archived = false;
             ShowCatalog();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -28,6 +28,7 @@ namespace LibraryManagementSystem.UI.Menus
             Color accent = Color.FromArgb(112, 31, 56);
             void Highlight(Button button, bool selected)
             {
+                button.Font = selected ? activeFont : signoutButton.Font;
                 button.BackColor = selected ? active : Color.Transparent;
                 button.ForeColor = selected ? accent : active;
                 button.FlatAppearance.MouseOverBackColor = selected ? active : accent;
@@ -42,15 +43,14 @@ namespace LibraryManagementSystem.UI.Menus
             Highlight(membersButton, membersSelected);
         }
 
+        private readonly Font activeFont;
+
         public LibrarianMenu()
         {
+            DoubleBuffered = true;
             InitializeComponent();
-            int footerMargin = ClientSize.Height - signoutButton.Bottom;
-            ClientSizeChanged += delegate
-            {
-                signoutButton.Top = Math.Max(administrationButton.Bottom + 12,
-                    ClientSize.Height - footerMargin - signoutButton.Height);
-            };
+            activeFont = dashboardButton.Font;
+            Sidebar.Configure(this, signoutButton);
             RoundedCorners.Apply(dashboardButton, 7);
             RoundedCorners.Apply(administrationButton, 7);
             administrationButton.Click += delegate { AdministrationRequested?.Invoke(this, EventArgs.Empty); };

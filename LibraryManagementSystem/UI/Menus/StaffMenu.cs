@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -15,7 +15,9 @@ namespace LibraryManagementSystem.UI.Menus
 
         public StaffMenu()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            Sidebar.Configure(this, signoutButton);
             activeFont = new Font(circulationButton.Font, FontStyle.Bold);
             Disposed += delegate { activeFont.Dispose(); };
             buttons = new Dictionary<StaffSection, Button>

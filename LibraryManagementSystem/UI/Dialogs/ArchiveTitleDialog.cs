@@ -7,6 +7,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public ArchiveTitleDialog()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(BackButton, 7);
             RoundedCorners.Apply(ConfirmArchiveButton, 7);

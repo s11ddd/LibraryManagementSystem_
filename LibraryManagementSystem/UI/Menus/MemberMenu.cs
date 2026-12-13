@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,7 +13,9 @@ namespace LibraryManagementSystem.UI.Menus
 
         public MemberMenu()
         {
+            DoubleBuffered = true;
             InitializeComponent();
+            Sidebar.Configure(this, signoutButton);
             selectedFont = accountButton.Font;
             RoundedCorners.Apply(accountButton, 7);
             RoundedCorners.Apply(catalogButton, 7);

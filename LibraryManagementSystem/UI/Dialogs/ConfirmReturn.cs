@@ -8,6 +8,7 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public ConfirmReturn()
         {
+            DoubleBuffered = true;
             InitializeComponent();
             RoundedCorners.Apply(details, 8);
             RoundedCorners.Apply(back, 6);
