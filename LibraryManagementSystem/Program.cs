@@ -16,12 +16,11 @@ namespace LibraryManagementSystem
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if (args.Contains("--member-preview"))
-                Application.Run(UI.MainForm.CreateMemberPreview());
-            else if (args.Contains("--staff-preview"))
-                Application.Run(new UI.MainForm(staffPreview: true));
-            else
-                Application.Run(new UI.Authentication.LoginForm());
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (sender, e) => MessageBox.Show(
+                e.Exception is Models.LibraryException ? e.Exception.Message : "Unable to complete the operation. Refresh and try again.",
+                "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Application.Run(new UI.Authentication.LoginForm());
         }
     }
 }

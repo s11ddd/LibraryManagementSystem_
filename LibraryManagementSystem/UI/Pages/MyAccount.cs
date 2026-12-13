@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using LibraryManagementSystem.UI.Pages.MyAccountPanels;
 
@@ -27,9 +27,9 @@ namespace LibraryManagementSystem.UI.Pages
             foreach (Control item in new Control[] { CurrentLoansButton, HistoryButton, ReservationsButton, balance, SearchCatalogButton, ViewFinesButton })
                 RoundedCorners.Apply(item, 7);
             CurrentLoansButton.Click += delegate { OpenCurrentLoans(); };
-            HistoryButton.Click += delegate { ShowPanel(history, "Borrowing history"); };
-            ReservationsButton.Click += delegate { ShowPanel(reservations, "My reservations"); };
-            ViewFinesButton.Click += delegate { ShowPanel(fines, "My fines"); };
+            HistoryButton.Click += delegate { RefreshAccount(); ShowPanel(history, "Borrowing history"); };
+            ReservationsButton.Click += delegate { RefreshReservations(); ShowPanel(reservations, "My reservations"); };
+            ViewFinesButton.Click += delegate { RefreshAccount(); ShowPanel(fines, "My fines"); };
             SearchCatalogButton.Click += delegate { OpenCatalog(); };
             reservations.BrowseCatalogButton.Click += delegate { OpenCatalog(); };
             reservations.CurrentLoansButton.Click += delegate { OpenCurrentLoans(); };
@@ -47,8 +47,33 @@ namespace LibraryManagementSystem.UI.Pages
             RoundedCorners.Apply(view, 12);
         }
 
-        internal void OpenCurrentLoans() { ShowPanel(currentLoans, "My account"); }
-        internal void OpenCatalog() { RefreshResults(); ShowPanel(catalogSearch, "Search catalog"); }
+        internal void OpenCurrentLoans() { RefreshAccount(); ShowPanel(currentLoans, "My account"); }
+        private void RefreshAccount()
+        {
+            var loans = Services.App.Member.MyLoans();
+            var charges = Services.App.Fine.Charges();
+            records.Rows.Clear();
+            history.records.Rows.Clear();
+            foreach (System.Data.DataRow row in loans.Rows)
+            {
+                var due = (DateTime)row["due_on"];
+                if (row.IsNull("returned_at"))
+                    records.Rows.Add(row["title"],due.ToString("yyyy-MM-dd"),due.Date<DateTime.Today?"Overdue":"On loan");
+                history.records.Rows.Add(row["title"],Services.MemberService.Date(row["checked_out_at"]),
+                    row.IsNull("returned_at")?"On loan":Services.MemberService.Date(row["returned_at"]));
+            }
+            fines.records.Rows.Clear();
+            decimal total=0;
+            foreach (var charge in charges)
+            {
+                fines.records.Rows.Add(charge.Description,charge.Balance.ToString("0.00"),"Unpaid");
+                total+=charge.Balance;
+            }
+            balance.Text=fines.balance.Text="Balance  "+total.ToString("0.00");
+            RefreshReservations();
+        }
+
+        internal void OpenCatalog() { RefreshReservations(); SetCatalogTitles(Services.App.Catalog.Catalog()); ShowPanel(catalogSearch, "Search catalog"); }
 
         private void ShowPanel(Control selected, string title)
         {

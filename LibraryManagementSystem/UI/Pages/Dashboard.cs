@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -30,6 +30,16 @@ namespace LibraryManagementSystem.UI.Pages
             RoundedCorners.Apply(overduePanel, 11);
             RoundedCorners.Apply(circulationButton, 6);
             RoundedCorners.Apply(reportsButton, 6);
+        }
+
+        internal void RefreshData()
+        {
+            var counts = Services.App.Report.Totals();
+            var labels = new[] { checkoutsValue,returnsValue,loansValue,overdueValue,membersValue,titlesValue,pendingValue };
+            for (int i=0; i<labels.Length; i++) labels[i].Text = counts[i].ToString();
+            loanTable.Rows.Clear();
+            foreach (DataRow row in Services.App.Report.Generate("Overdue loans",null,null,null,null).Rows)
+                loanTable.Rows.Add(row[0],row[1],Services.MemberService.Date(row[2]));
         }
 
         private void ResizeLoans()

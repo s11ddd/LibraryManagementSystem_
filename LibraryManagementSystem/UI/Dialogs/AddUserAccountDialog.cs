@@ -12,6 +12,9 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             DoubleBuffered = true;
             InitializeComponent();
+            TemporaryPasswordField.Text = Services.AuthenticationService.Generate();
+            RoleField.Text = "Library Staff";
+            StatusField.Text = "Active";
             foreach (Control box in new[] { UsernameBox, TemporaryPasswordBox, RoleBox, StatusBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(cancelAction, 7);

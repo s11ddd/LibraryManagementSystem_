@@ -1,3 +1,4 @@
+using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +14,7 @@ namespace LibraryManagementSystem.UI.Pages
         private readonly MemberTitleDetailsView titleDetails = new MemberTitleDetailsView();
         private readonly MemberReservationView reserveTitle = new MemberReservationView();
         private readonly MemberReservationConfirmedView reservationConfirmed = new MemberReservationConfirmedView();
-        private readonly HashSet<CatalogTitle> reservedTitles = new HashSet<CatalogTitle>();
+        private readonly HashSet<int> reservedTitles = new HashSet<int>();
         private IEnumerable<CatalogTitle> catalogTitles = Enumerable.Empty<CatalogTitle>();
         private CatalogTitle selectedTitle;
 
@@ -57,7 +58,8 @@ namespace LibraryManagementSystem.UI.Pages
         private static string Availability(CatalogTitle title)
         {
             if (title.Copies.Any(copy => HasStatus(copy, "Available"))) return "Available";
-            if (title.Copies.Count > 0 && title.Copies.All(copy => HasStatus(copy, "Borrowed") ||
+            var active = title.Copies.Where(c=>!HasStatus(c,"Withdrawn")).ToList();
+            if (title.Circulation!="Reference" && active.Count > 0 && active.All(copy => HasStatus(copy, "Borrowed") ||
                 HasStatus(copy, "On loan") || HasStatus(copy, "Checked out"))) return "On loan";
             return "Unavailable";
         }
@@ -84,7 +86,7 @@ namespace LibraryManagementSystem.UI.Pages
             selectedTitle = (CatalogTitle)catalogSearch.records.Rows[rowIndex].Tag;
             if (Availability(selectedTitle) == "On loan")
             {
-                ShowReservationPanel(reservedTitles.Contains(selectedTitle));
+                ShowReservationPanel(reservedTitles.Contains(selectedTitle.Id));
                 return;
             }
             titleDetails.titleField.Text = selectedTitle.Title;
@@ -119,9 +121,23 @@ namespace LibraryManagementSystem.UI.Pages
                 dialog.SelectedTitle.Text = selectedTitle.Title + " \u00b7 " + selectedTitle.Author;
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
-            if (reservedTitles.Add(selectedTitle))
-                reservations.records.Rows.Add(selectedTitle.Title, DateTime.Today.ToString("dd MMM yyyy"), "Waiting for a copy");
+            reservationService.Reserve(selectedTitle.Id);
+            RefreshReservations();
             ShowReservationPanel(true);
+        }
+
+        private readonly Services.IReservationService reservationService = Services.App.Circulation;
+
+        private void RefreshReservations()
+        {
+            var list = reservationService.Reservations();
+            reservedTitles.Clear();
+            reservations.records.Rows.Clear();
+            foreach (System.Data.DataRow r in list.Rows)
+            {
+                reservedTitles.Add((int)r["title_id"]);
+                reservations.records.Rows.Add(r["title"],Services.MemberService.Date(r["placed_at"]),r["status"]);
+            }
         }
     }
 }

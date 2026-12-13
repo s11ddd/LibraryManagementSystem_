@@ -21,6 +21,7 @@ namespace LibraryManagementSystem.UI.Dialogs
 
         public void SetCredentials(string cardNumber, string temporaryPassword)
         {
+            instructions.Text = "Sign in using the registered email. Share this password privately.";
             card.Text = "Library card number: " + cardNumber;
             password.Text = "Temporary password: " + temporaryPassword;
         }

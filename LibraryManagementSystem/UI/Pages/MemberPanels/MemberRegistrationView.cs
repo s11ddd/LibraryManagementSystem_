@@ -1,3 +1,4 @@
+using LibraryManagementSystem.Models;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -20,12 +21,12 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             RoundedCorners.Apply(save, 7);
             RoundedCorners.Apply(cancel, 7);
             RoundedCorners.Apply(saveLogin, 7);
-            save.Click += delegate { SaveRequested?.Invoke(false); };
+            save.Visible = false;
             cancel.Click += delegate { CancelRequested?.Invoke(); };
-            saveLogin.Click += delegate { SaveRequested?.Invoke(true); };
+            saveLogin.Click += delegate { SaveRequested?.Invoke(); };
         }
 
-        internal event Action<bool> SaveRequested;
+        internal event Action SaveRequested;
         internal event Action CancelRequested;
 
         internal void Display(MemberDetails record)
@@ -42,6 +43,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
 
         internal void CopyTo(MemberDetails record)
         {
+            record.MemberId = identifier.Text.Trim();
             record.MemberType = memberType.Text.Trim();
             record.FullName = fullName.Text.Trim();
             record.Email = email.Text.Trim();

@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Services;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -67,40 +68,51 @@ namespace LibraryManagementSystem.UI.Authentication
             fields.Align();
         }
 
-        private static MainForm OpenTestAccount(string emailAddress, string enteredPassword)
-        {
-            // Temporary accounts for the UI prototype, until database sign-in is connected.
-            if (enteredPassword == "Library123!")
-            {
-                switch (emailAddress.ToLowerInvariant())
-                {
-                    case "member@library.test": return MainForm.CreateMemberPreview();
-                    case "staff@library.test": return new MainForm(staffPreview: true);
-                    case "librarian@library.test": return new MainForm();
-                }
-            }
-            return null;
-        }
+        private bool signingIn;
 
-        private void SignIn(object sender, EventArgs e)
+        private async void SignIn(object sender, EventArgs e)
         {
-            using (var main = OpenTestAccount(fields.Email, fields.Password))
+            if (signingIn) return;
+            signingIn = true;
+            string emailAddress = fields.Email, entered = fields.Password;
+            try
             {
-                if (main == null)
-                {
-                    fields.ShowSignInError();
-                    return;
-                }
+                var user = await System.Threading.Tasks.Task.Run(() => App.Auth.Login(emailAddress, entered));
+                if (IsDisposed) return;
+                if (user == null) { fields.ShowSignInError(); return; }
                 fields.ResetSignIn();
                 fields.Hide();
-                mascotWindow.Hide();
-                Hide();
-                main.ShowDialog();
+                if (user.Temporary)
+                {
+                    using (var dialog = new Dialogs.PasswordDialog())
+                    {
+                        if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
+                        var replacement = dialog.Password;
+                        await System.Threading.Tasks.Task.Run(() => App.Auth.ChangePassword(replacement));
+                    }
+                }
+                using (var main = user.Role == "Library Member" ? MainForm.CreateMember() :
+                    new MainForm(user.Role == "Library Staff"))
+                {
+                    main.RefreshHome();
+                    mascotWindow.Hide();
+                    Hide();
+                    main.ShowDialog();
+                }
             }
-            Show();
-            mascotWindow.Show(this);
-            fields.Show();
-            fields.Align();
+            catch (Models.LibraryException error) { MessageBox.Show(this,error.Message,"Sign in"); }
+            finally
+            {
+                App.Auth.Logout();
+                signingIn = false;
+                if (!IsDisposed && !fields.IsVisible)
+                {
+                    Show();
+                    if (!mascotWindow.Visible) mascotWindow.Show(this);
+                    fields.Show();
+                    fields.Align();
+                }
+            }
         }
 
         protected override void OnLocationChanged(EventArgs e)

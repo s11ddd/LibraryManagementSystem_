@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -31,7 +32,7 @@ namespace LibraryManagementSystem.UI.Pages
             checkout.Visible = returns.Visible = renew.Visible = showTabs;
         }
 
-        internal void OpenForMember(MemberCirculationAction action, MemberPanels.MemberDetails member)
+        internal void OpenForMember(MemberCirculationAction action, MemberDetails member)
         {
             if (action == MemberCirculationAction.Return)
             {
