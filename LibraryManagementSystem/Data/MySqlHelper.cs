@@ -17,7 +17,9 @@ namespace LibraryManagementSystem.Data
         {
             var settings = Environment.GetEnvironmentVariable("LIBRARY_MYSQL");
             if (string.IsNullOrWhiteSpace(settings))
-                throw new LibraryException("Set LIBRARY_MYSQL before starting the application.");
+                settings = System.Configuration.ConfigurationManager.ConnectionStrings["LibraryDatabase"]?.ConnectionString;
+            if (string.IsNullOrWhiteSpace(settings))
+                throw new LibraryException("Add the LibraryDatabase connection string to App.config or set LIBRARY_MYSQL.");
             try
             {
                 using (var connection = new MySqlConnection(settings))

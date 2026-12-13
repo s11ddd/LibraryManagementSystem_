@@ -13,7 +13,7 @@ namespace LibraryManagementSystem.Data
 
         internal bool Active(User user) =>
             Query(@"SELECT account_id FROM UserAccount WHERE account_id=@p0 AND role=@p1 AND enabled
-                AND NOT must_change AND COALESCE(member_id,0)=@p2 FOR SHARE", user.Id, user.Role, user.MemberId).Rows.Count == 1;
+                AND NOT must_change AND COALESCE(member_id,0)=@p2 LOCK IN SHARE MODE", user.Id, user.Role, user.MemberId).Rows.Count == 1;
 
         internal void ChangePassword(int id, string hash, string previous)
         {

@@ -100,7 +100,12 @@ namespace LibraryManagementSystem.UI.Authentication
                     main.ShowDialog();
                 }
             }
-            catch (Models.LibraryException error) { MessageBox.Show(this,error.Message,"Sign in"); }
+            catch (Models.LibraryException error)
+            {
+                Models.DiagnosticLog.Write(error);
+                MessageBox.Show(this, error.Message + Environment.NewLine + Environment.NewLine +
+                    "Diagnostic details saved to " + Models.DiagnosticLog.Path, "Sign in");
+            }
             finally
             {
                 App.Auth.Logout();
