@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,6 +13,14 @@ namespace LibraryManagementSystem.UI
 {
     public partial class MainForm : Form
     {
+        private Pages.MyAccount memberAccount;
+
+        internal void RefreshHome()
+        {
+            if (memberAccount != null) memberAccount.OpenCurrentLoans();
+            else if (staffMenu == null) dashboard.RefreshData();
+        }
+
         private Menus.StaffMenu staffMenu;
 
         // Paint the sidebar, page and nested controls together so switching
@@ -28,7 +37,7 @@ namespace LibraryManagementSystem.UI
             }
         }
 
-        internal static MainForm CreateMemberPreview()
+        internal static MainForm CreateMember()
         {
             var form = new MainForm();
             form.SuspendLayout();
@@ -38,7 +47,7 @@ namespace LibraryManagementSystem.UI
             var account = new Pages.MyAccount { Dock = DockStyle.Fill };
             form.Controls.Add(navigation);
             form.Controls.SetChildIndex(navigation, form.Controls.GetChildIndex(form.menu));
-            account.SetCatalogTitles(form.catalog.InventoryTitles);
+            form.memberAccount = account;
             form.pageHost.Controls.Add(account);
             account.BringToFront();
             navigation.PageRequested += section =>
@@ -53,9 +62,9 @@ namespace LibraryManagementSystem.UI
             return form;
         }
 
-        public MainForm(bool staffPreview) : this()
+        public MainForm(bool staff) : this()
         {
-            if (!staffPreview) return;
+            if (!staff) return;
             staffMenu = new Menus.StaffMenu { Dock = DockStyle.Left, Width = menu.Width };
             SuspendLayout();
             menu.Visible = false;
@@ -80,14 +89,14 @@ namespace LibraryManagementSystem.UI
         }
 
         private void OpenMembers() { if (ShowPage(members)) members.ShowDirectory(); }
-        private void OpenCatalog() { if (ShowPage(catalog)) catalog.ShowCatalog(); }
-        private void OpenInventory() { if (ShowPage(inventory)) inventory.SetTitles(catalog.InventoryTitles); }
+        private void OpenCatalog() { if (ShowPage(catalog)) catalog.Reload(); }
+        private void OpenInventory() { if (ShowPage(inventory)) inventory.SetTitles(Services.App.Catalog.Catalog()); }
         private void OpenFines() { if (ShowPage(fines)) fines.OpenLookup(); }
 
         public MainForm()
         {
             InitializeComponent();
-            menu.DashboardRequested += delegate { ShowPage(dashboard); };
+            menu.DashboardRequested += delegate { dashboard.RefreshData(); ShowPage(dashboard); };
             menu.CirculationRequested += delegate { ShowPage(circulation); };
             dashboard.CirculationRequested += delegate { ShowPage(circulation); };
             menu.AdministrationRequested += delegate { if (ShowPage(administration)) administration.OpenRules(); };
@@ -98,7 +107,7 @@ namespace LibraryManagementSystem.UI
             menu.InventoryRequested += delegate { OpenInventory(); };
             menu.CatalogRequested += delegate { OpenCatalog(); };
             menu.MembersRequested += delegate { OpenMembers(); };
-            members.CirculationRequested += delegate(Pages.MemberCirculationAction action, Pages.MemberPanels.MemberDetails member)
+            members.CirculationRequested += delegate(Pages.MemberCirculationAction action, MemberDetails member)
             {
                 if (ShowPage(circulation)) circulation.OpenForMember(action, member);
             };

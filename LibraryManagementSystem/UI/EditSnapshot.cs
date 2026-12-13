@@ -12,6 +12,12 @@ namespace LibraryManagementSystem.UI
 
         internal bool HasChanges => original.Any(pair => pair.Key.Text != pair.Value);
 
+        internal void CaptureFields(IEnumerable<Control> fields)
+        {
+            original.Clear();
+            foreach (var field in fields) original[field] = field.Text;
+        }
+
         internal void Capture(Control panel)
         {
             original.Clear();

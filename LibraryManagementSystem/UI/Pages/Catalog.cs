@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
@@ -25,7 +26,6 @@ namespace LibraryManagementSystem.UI.Pages
                 "Discard your unsaved catalog changes?", "Discard changes")) ShowCatalog();
         }
 
-        internal IEnumerable<CatalogTitle> InventoryTitles => titles;
 
         public Catalog()
         {
@@ -74,11 +74,15 @@ namespace LibraryManagementSystem.UI.Pages
             details.CoverImageField.Click += delegate { ChooseCover(); };
             importView.CSVOrExcelFileField.Click += delegate { ChooseImport(); };
             importView.CancelButton.Click += delegate { ShowCatalog(); };
-            importView.ImportTitlesButton.Click += delegate {
+            importView.ImportTitlesButton.Click += async delegate {
                 if (importPreview.Count == 0 || !ConfirmationDialog.Ask(this, "Import titles",
                     $"Import the titles shown in the preview into the catalog? ({importPreview.Count})", "Import titles")) return;
-                titles.AddRange(importPreview);
-                ShowCatalog();
+                var host = FindForm();
+                host.Enabled = false;
+                try { await System.Threading.Tasks.Task.Run(()=>Services.App.Catalog.SaveTitles(importPreview)); }
+                finally { if (!host.IsDisposed) host.Enabled = true; }
+                if (IsDisposed) return;
+                Reload();
             };
             archives.ActiveCatalogButton.Click += delegate { ShowCatalog(); };
             archivedResult.BackToCatalogButton.Click += delegate { ShowCatalog(); };
@@ -104,14 +108,25 @@ namespace LibraryManagementSystem.UI.Pages
             ShowCatalog();
         }
 
-        private void ChooseImport()
+        internal void Reload() => SetTitles(Services.App.Catalog.Catalog());
+
+        private async void ChooseImport()
         {
-            using (var picker = new OpenFileDialog { Filter = "CSV or Excel files|*.csv;*.xls;*.xlsx" })
+            using (var picker = new OpenFileDialog { Filter = "CSV or Excel files|*.csv;*.xlsx" })
             {
                 if (DialogBackdrop.Show(this, picker.ShowDialog) != DialogResult.OK) return;
                 SetImportPreview(null);
                 importView.CSVOrExcelFileField.Text = picker.FileName;
                 ImportFileSelected?.Invoke(picker.FileName);
+                var path = picker.FileName;
+                var host = FindForm();
+                host.Enabled = false;
+                try
+                {
+                    var preview = await System.Threading.Tasks.Task.Run(()=>Services.CatalogImport.Read(path));
+                    if (!IsDisposed) SetImportPreview(preview);
+                }
+                finally { if (!host.IsDisposed) host.Enabled = true; }
             }
         }
 
@@ -225,6 +240,7 @@ namespace LibraryManagementSystem.UI.Pages
         private void StartEdit()
         {
             draft = new CatalogTitle();
+            draft.Id = selected.Id;
             draft.Title = selected.Title;
             draft.Author = selected.Author;
             draft.ResourceType = selected.ResourceType;
@@ -329,9 +345,8 @@ namespace LibraryManagementSystem.UI.Pages
             if (!ConfirmationDialog.Ask(this, selected == null ? "Add title" : "Update title",
                 selected == null ? $"Add {draft.Title} to the catalog?" : $"Save changes to {draft.Title}?",
                 selected == null ? "Add title" : "Save changes")) return;
-            if (selected == null) titles.Add(draft);
-            else titles[titles.IndexOf(selected)] = draft;
-            ShowCatalog();
+            Services.App.Catalog.SaveTitles(new[] { draft });
+            Reload();
         }
 
         private static string Byline(CatalogTitle title) =>
@@ -341,13 +356,17 @@ namespace LibraryManagementSystem.UI.Pages
         {
             using (var dialog = new AddCopyDialog())
             {
+                dialog.CopyStatusField.Text = "Available";
                 dialog.SelectedTitle.Text = Byline(draft);
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
                 var copy = new CatalogCopy { Accession = dialog.AccessionNumberField.Text.Trim(),
                     Shelf = dialog.ShelfOrSectionField.Text.Trim(), Status = dialog.CopyStatusField.Text.Trim() };
                 if (copy.Accession.Length == 0) return;
+                Services.CatalogService.ValidateCopy(copy.Accession,copy.Shelf,copy.Status);
+                if (titles.SelectMany(t=>t.Copies).Concat(draft.Copies).Any(c=>string.Equals(c.Accession,copy.Accession,StringComparison.OrdinalIgnoreCase)))
+                    throw new LibraryException("That accession number already exists.");
                 draft.Copies.Add(copy);
-                copyAdded.Confirmation.Text = "Copy " + copy.Accession + " added · " + copy.Shelf + " · " + copy.Status;
+                copyAdded.Confirmation.Text = "Copy " + copy.Accession + " pending save · " + copy.Shelf + " · " + copy.Status;
             }
             copyAdded.TitleField.Text = draft.Title;
             copyAdded.ResourceTypeField.Text = draft.ResourceType;
@@ -367,6 +386,7 @@ namespace LibraryManagementSystem.UI.Pages
                 dialog.SelectedTitle.Text = Byline(selected);
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
+            Services.App.Catalog.Archive(selected.Id,true);
             selected.Archived = true;
             archivedResult.Confirmation.Text = selected.Title + " archived · Borrowing history retained";
             archivedResult.TitleAuthorISBNOrAccessionField.Text = selected.Title;
@@ -389,6 +409,7 @@ namespace LibraryManagementSystem.UI.Pages
                 dialog.SelectedTitle.Text = Byline(title);
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
+            Services.App.Catalog.Archive(title.Id,false);
             title.Archived = false;
             ShowCatalog();
         }

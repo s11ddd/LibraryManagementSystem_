@@ -1,3 +1,4 @@
+using LibraryManagementSystem.Models;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -35,6 +36,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             address.Text = record.Address;
             status.Text = record.Status;
             expires.Text = record.Expires;
+            standing.ReadOnly = true;
             standing.Text = record.Standing;
         }
 

@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Models;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -106,6 +107,8 @@ namespace LibraryManagementSystem.UI.Pages
             string details = $"\nShelf: {shelfField.Text.Trim()}   •   Status: {statusField.Text.Trim()}";
             if (!Dialogs.ConfirmationDialog.Ask(this, verify ? "Verify stock" : "Update copy",
                 question + details, verify ? "Verify stock" : "Save changes")) return;
+            Services.IInventoryService service = Services.App.Catalog;
+            service.Verify(copy.Accession,shelfField.Text.Trim(),statusField.Text.Trim());
             copy.Shelf = shelfField.Text.Trim();
             copy.Status = statusField.Text.Trim();
             RefreshCopies(copy);

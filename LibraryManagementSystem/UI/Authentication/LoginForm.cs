@@ -1,4 +1,5 @@
-﻿using System;
+using LibraryManagementSystem.Services;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -16,33 +17,10 @@ namespace LibraryManagementSystem.UI.Authentication
         private const float scale = 1f;
 
         private bool ready;
-        private readonly PreviewAccount setupAccount;
 
-        public LoginForm() : this(null) { }
-
-        private LoginForm(PreviewAccount account)
+        public LoginForm()
         {
             InitializeComponent();
-            setupAccount = account;
-            if (setupAccount != null)
-            {
-                Text = "Choose your password";
-                ClientSize = new Size(854, 536);
-                titleLabel.Top = seal.Top = 25;
-                illustration.Top = 122;
-                signInLabel.Text = Text;
-                signInLabel.Font = new Font(signInLabel.Font.FontFamily, 15F);
-                signInLabel.SetBounds(440, 124, 363, 32);
-                subtitleLabel.Text = "";
-                emailLabel.Text = email.AccessibleName = "New password";
-                passwordLabel.Text = password.AccessibleName = "Confirm new password";
-                emailLabel.Top = 188;
-                passwordLabel.Top = 302;
-                email.Top = 226;
-                password.Top = 340;
-                visibility.Top = 352;
-                submit.Top = 416;
-            }
             // The Designer canvas includes the area where the mascot extends over the desktop.
             foreach (Control control in Controls)
                 control.Left -= MascotOverhang;
@@ -84,82 +62,62 @@ namespace LibraryManagementSystem.UI.Authentication
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit, setupAccount != null);
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, false);
             fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();
         }
 
-        private void SetInitialPassword()
-        {
-            string value = fields.NewPassword;
-            if (string.IsNullOrWhiteSpace(value) || setupAccount.Matches(value))
-            {
-                fields.ShowSignInError("Choose a password different from the temporary password.");
-                return;
-            }
-            if (value != fields.Password)
-            {
-                fields.ShowSignInError("The passwords do not match.");
-                return;
-            }
-            setupAccount.SetPassword(value);
-            DialogResult = DialogResult.OK;
-        }
+        private bool signingIn;
 
-        private MainForm OpenTestAccount(string username, string enteredPassword)
+        private async void SignIn(object sender, EventArgs e)
         {
-            var account = PreviewAccount.Find(username);
-            if (account == null || account.Status != "Active" || !account.Matches(enteredPassword))
-                return null;
-            if (account.RequiresChange)
+            if (signingIn) return;
+            signingIn = true;
+            string emailAddress = fields.Email, entered = fields.Password;
+            try
             {
+                var user = await System.Threading.Tasks.Task.Run(() => App.Auth.Login(emailAddress, entered));
+                if (IsDisposed) return;
+                if (user == null) { fields.ShowSignInError(); return; }
                 fields.ResetSignIn();
                 fields.Hide();
-                mascotWindow.Hide();
-                Hide();
-                using (var setup = new LoginForm(account))
-                    if (setup.ShowDialog(this) != DialogResult.OK) return null;
-            }
-            switch (account.Role)
-            {
-                case PreviewAccount.Member: return MainForm.CreateMemberPreview();
-                case PreviewAccount.Staff: return new MainForm(staffPreview: true);
-                case PreviewAccount.Librarian: return new MainForm();
-                default: return null;
-            }
-        }
-
-        private void SignIn(object sender, EventArgs e)
-        {
-            if (setupAccount != null)
-            {
-                SetInitialPassword();
-                return;
-            }
-            using (var main = OpenTestAccount(fields.Email, fields.Password))
-            {
-                if (main == null)
+                if (user.Temporary)
                 {
-                    if (Visible) fields.ShowSignInError();
-                    else RestoreLogin();
-                    return;
+                    using (var dialog = new Dialogs.PasswordDialog())
+                    {
+                        if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
+                        var replacement = dialog.Password;
+                        await System.Threading.Tasks.Task.Run(() => App.Auth.ChangePassword(replacement));
+                    }
                 }
-                fields.ResetSignIn();
-                fields.Hide();
-                mascotWindow.Hide();
-                Hide();
-                main.ShowDialog();
+                using (var main = user.Role == "Library Member" ? MainForm.CreateMember() :
+                    new MainForm(user.Role == "Library Staff"))
+                {
+                    main.RefreshHome();
+                    mascotWindow.Hide();
+                    Hide();
+                    main.ShowDialog();
+                }
             }
-            RestoreLogin();
-        }
-
-        private void RestoreLogin()
-        {
-            Show();
-            mascotWindow.Show(this);
-            fields.Show();
-            fields.Align();
+            catch (Models.LibraryException error)
+            {
+                Models.DiagnosticLog.Write(error);
+                MessageBox.Show(this, error.Message + Environment.NewLine + Environment.NewLine +
+                    "Diagnostic details saved to " + Models.DiagnosticLog.Path, "Sign in");
+            }
+            finally
+            {
+                App.Auth.Logout();
+                signingIn = false;
+                if (!IsDisposed && !fields.IsVisible)
+                {
+                    Show();
+                    if (!mascotWindow.Visible) mascotWindow.Show(this);
+                    fields.Show();
+                    fields.Align();
+                }
+            }
         }
 
         protected override void OnLocationChanged(EventArgs e)
