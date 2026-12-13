@@ -17,10 +17,34 @@ namespace LibraryManagementSystem.UI.Authentication
         private const float scale = 1f;
 
         private bool ready;
+        private readonly bool passwordSetup;
 
-        public LoginForm()
+        public LoginForm() : this(false) { }
+
+        private LoginForm(bool passwordSetup)
         {
             InitializeComponent();
+            this.passwordSetup = passwordSetup;
+            if (passwordSetup)
+            {
+                Text = "Choose your password";
+                ClientSize = new Size(854, 536);
+                titleLabel.Top = seal.Top = 25;
+                illustration.Top = 122;
+                signInLabel.Text = Text;
+                signInLabel.Font = new Font(signInLabel.Font.FontFamily, 15F);
+                signInLabel.SetBounds(440, 124, 363, 32);
+                subtitleLabel.Text = "";
+                emailLabel.Text = email.AccessibleName = "New password";
+                passwordLabel.Text = password.AccessibleName = "Confirm new password";
+                emailLabel.Top = 188;
+                passwordLabel.Top = 302;
+                email.Top = 226;
+                password.Top = 340;
+                visibility.Top = 352;
+                submit.Text = "Change password";
+                submit.Top = 416;
+            }
             // The Designer canvas includes the area where the mascot extends over the desktop.
             foreach (Control control in Controls)
                 control.Left -= MascotOverhang;
@@ -62,7 +86,7 @@ namespace LibraryManagementSystem.UI.Authentication
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit, false);
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, passwordSetup);
             fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();
@@ -74,23 +98,44 @@ namespace LibraryManagementSystem.UI.Authentication
         {
             if (signingIn) return;
             signingIn = true;
+            if (passwordSetup)
+            {
+                try
+                {
+                    string replacement = fields.NewPassword;
+                    if (replacement != fields.Password)
+                    {
+                        fields.ShowSignInError("The passwords do not match.");
+                        return;
+                    }
+                    await System.Threading.Tasks.Task.Run(() => App.Auth.ChangePassword(replacement));
+                    if (!IsDisposed) DialogResult = DialogResult.OK;
+                }
+                catch (Models.LibraryException error) { fields.ShowSignInError(error.Message); }
+                finally { signingIn = false; }
+                return;
+            }
             string emailAddress = fields.Email, entered = fields.Password;
             try
             {
                 var user = await System.Threading.Tasks.Task.Run(() => App.Auth.Login(emailAddress, entered));
                 if (IsDisposed) return;
                 if (user == null) { fields.ShowSignInError(); return; }
-                fields.ResetSignIn();
-                fields.Hide();
                 if (user.Temporary)
                 {
-                    using (var dialog = new Dialogs.PasswordDialog())
+                    fields.ResetSignIn();
+                    fields.Hide();
+                    mascotWindow.Hide();
+                    Hide();
+                    using (var setup = new LoginForm(true))
                     {
-                        if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
-                        var replacement = dialog.Password;
-                        await System.Threading.Tasks.Task.Run(() => App.Auth.ChangePassword(replacement));
+                        bool changed = setup.ShowDialog(this) == DialogResult.OK;
+                        if (changed) fields.ShowSignInError("Password changed. Sign in with your new password.");
                     }
+                    return;
                 }
+                fields.ResetSignIn();
+                fields.Hide();
                 using (var main = user.Role == "Library Member" ? MainForm.CreateMember() :
                     new MainForm(user.Role == "Library Staff"))
                 {
