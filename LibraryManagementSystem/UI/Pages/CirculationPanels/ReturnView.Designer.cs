@@ -130,6 +130,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.loans.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.loans.GridColor = Color.FromArgb(224, 204, 194);
             this.loans.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.loans.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.loans.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.loans.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.loans.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.loans.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
@@ -201,6 +203,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.receipt.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.receipt.GridColor = Color.FromArgb(224, 204, 194);
             this.receipt.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.receipt.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);

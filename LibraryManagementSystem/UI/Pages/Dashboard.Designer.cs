@@ -284,6 +284,8 @@
             this.loanTable.DefaultCellStyle.Font = new System.Drawing.Font("Geist", 9F);
             this.loanTable.DefaultCellStyle.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.loanTable.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(247, 237, 228);
+            this.loanTable.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(247, 237, 228);
+            this.loanTable.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.loanTable.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Geist SemiBold", 9F);
             this.memberColumn.HeaderText = "Member";
             this.memberColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;

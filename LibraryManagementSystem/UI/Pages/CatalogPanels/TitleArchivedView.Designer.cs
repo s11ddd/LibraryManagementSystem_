@@ -131,6 +131,8 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.TitlesGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.TitlesGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.TitlesGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.TitlesGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.TitlesGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.TitlesGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.TitlesGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

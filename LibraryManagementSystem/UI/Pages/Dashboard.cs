@@ -19,7 +19,7 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
-            loanTable.ScrollBars = ScrollBars.Vertical;
+            TableAppearance.Apply(loanTable, dividersOnly: true);
             SizeChanged += delegate { ResizeLoans(); };
             ResizeLoans();
             reportsButton.Click += delegate { ReportsRequested?.Invoke(this, EventArgs.Empty); };

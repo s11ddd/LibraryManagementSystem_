@@ -21,6 +21,7 @@ namespace LibraryManagementSystem.UI
 
         public static void Attach(UserControl page, params Control[] cards)
         {
+            TableAppearance.ApplyToChildren(page);
             void Initialize(object sender, EventArgs e)
             {
                 page.Load -= Initialize;

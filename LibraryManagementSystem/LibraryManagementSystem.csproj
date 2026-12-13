@@ -55,6 +55,7 @@
     <Compile Include="UI\Pages\CatalogPanels\CatalogButtonAppearance.cs" />
     <Compile Include="UI\RoundedCorners.cs" />
     <Compile Include="UI\WorkspaceLayout.cs" />
+    <Compile Include="UI\TableAppearance.cs" />
     <Compile Include="UI\Menus\Sidebar.cs" />
     <EmbeddedResource Include="Assets\icons\Navigation\Administration.png" />
     <EmbeddedResource Include="Assets\icons\Navigation\AdministrationActive.png" />

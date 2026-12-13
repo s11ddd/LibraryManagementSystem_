@@ -10,6 +10,7 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             DoubleBuffered = true;
             InitializeComponent();
+            TableAppearance.Apply(receipt);
             RoundedCorners.Apply(memberBox, 6, Color.FromArgb(224, 204, 194));
             RoundedCorners.Apply(accessionBox, 6, Color.FromArgb(224, 204, 194));
             RoundedCorners.Apply(done, 6);

@@ -61,6 +61,8 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             this.loans.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.loans.GridColor = Color.FromArgb(224, 204, 194);
             this.loans.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.loans.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.loans.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.loans.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.loans.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.loans.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);

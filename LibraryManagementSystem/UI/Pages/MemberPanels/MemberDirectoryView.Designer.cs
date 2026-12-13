@@ -72,6 +72,8 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             this.directory.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.directory.GridColor = Color.FromArgb(224, 204, 194);
             this.directory.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.directory.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.directory.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.directory.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.directory.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.directory.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);

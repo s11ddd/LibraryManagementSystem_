@@ -186,6 +186,8 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.TitlesGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.TitlesGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.TitlesGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.TitlesGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.TitlesGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.TitlesGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.TitlesGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.TitlesGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
@@ -230,6 +232,8 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             this.CopiesGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.CopiesGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.CopiesGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.CopiesGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.CopiesGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.CopiesGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.CopiesGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.CopiesGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

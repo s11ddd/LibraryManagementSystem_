@@ -88,6 +88,8 @@ namespace LibraryManagementSystem.UI.Pages.MemberCatalogPanels
             this.records.ColumnHeadersHeight = 35;
             this.records.RowTemplate.Height = 37;
             this.records.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.records.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.records.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.records.ColumnHeadersDefaultCellStyle.Font = new Font("Geist", 11F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.records.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
             this.records.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);

@@ -223,6 +223,8 @@ namespace LibraryManagementSystem.UI.Pages
             this.chargesGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.chargesGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.chargesGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.chargesGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.chargesGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.chargesGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.chargesGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.chargesGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

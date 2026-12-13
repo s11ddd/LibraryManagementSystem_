@@ -227,6 +227,8 @@ namespace LibraryManagementSystem.UI.Pages
             this.copiesGrid.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.copiesGrid.GridColor = Color.FromArgb(223, 206, 197);
             this.copiesGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.copiesGrid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.copiesGrid.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.SystemColors.WindowText;
             this.copiesGrid.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.copiesGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
             this.copiesGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);

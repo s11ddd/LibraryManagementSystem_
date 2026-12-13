@@ -193,6 +193,8 @@ namespace LibraryManagementSystem.UI.Pages.MemberPanels
             this.history.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.history.GridColor = Color.FromArgb(224, 204, 194);
             this.history.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(246, 236, 226);
+            this.history.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(246, 236, 226);
+            this.history.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.history.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.history.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.history.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);

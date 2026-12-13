@@ -97,6 +97,8 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.receipt.BackgroundColor = Color.FromArgb(255, 251, 244);
             this.receipt.GridColor = Color.FromArgb(224, 204, 194);
             this.receipt.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(245, 235, 225);
+            this.receipt.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
             this.receipt.DefaultCellStyle.BackColor = Color.FromArgb(255, 251, 244);
             this.receipt.DefaultCellStyle.ForeColor = Color.FromArgb(56, 37, 42);
