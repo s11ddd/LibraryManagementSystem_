@@ -8,7 +8,7 @@ namespace LibraryManagementSystem.UI.Pages.MemberCatalogPanels
         public MemberReservationConfirmedView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(queryBox, 6, Color.FromArgb(223, 206, 197));
+            RoundedCorners.ApplyInput(queryBox);
             RoundedCorners.Apply(reservationsButton, 7);
             RoundedCorners.Apply(message, 7);
             RoundedCorners.Apply(backButton, 7);

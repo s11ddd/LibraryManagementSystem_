@@ -10,8 +10,8 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         public CheckoutView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(memberIdBox, 6, Color.FromArgb(224, 204, 194));
-            RoundedCorners.Apply(accessionBox, 6, Color.FromArgb(224, 204, 194));
+            RoundedCorners.ApplyInput(memberIdBox);
+            RoundedCorners.ApplyInput(accessionBox);
             RoundedCorners.Apply(eligibilityBar, 6);
             RoundedCorners.Apply(checkoutDateBox, 6, Color.FromArgb(224, 204, 194));
             RoundedCorners.Apply(dueDateBox, 6, Color.FromArgb(224, 204, 194));

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -54,7 +54,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.searchLabel.Name = "searchLabel";
             this.searchLabel.Location = new Point(0, 37);
             this.searchLabel.Size = new Size(305, 18);
-            this.searchLabel.Text = "Member name or card number";
+            this.searchLabel.Text = "Member name or school ID";
             this.searchLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.searchLabel.TextAlign = ContentAlignment.MiddleLeft;
             this.searchLabel.BackColor = Color.Transparent;

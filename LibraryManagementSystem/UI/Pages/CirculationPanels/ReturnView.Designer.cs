@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -53,7 +53,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.accessionLabel.Name = "accessionLabel";
             this.accessionLabel.Location = new Point(0, 0);
             this.accessionLabel.Size = new Size(342, 18);
-            this.accessionLabel.Text = "Scan accession number";
+            this.accessionLabel.Text = "Enter accession number";
             this.accessionLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.accessionLabel.TextAlign = ContentAlignment.MiddleLeft;
             this.accessionLabel.BackColor = Color.Transparent;
@@ -80,7 +80,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.memberIdLabel.Name = "memberIdLabel";
             this.memberIdLabel.Location = new Point(0, 0);
             this.memberIdLabel.Size = new Size(342, 18);
-            this.memberIdLabel.Text = "Member";
+            this.memberIdLabel.Text = "Member name or school ID";
             this.memberIdLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.memberIdLabel.TextAlign = ContentAlignment.MiddleLeft;
             this.memberIdLabel.BackColor = Color.Transparent;

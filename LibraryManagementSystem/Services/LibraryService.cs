@@ -9,7 +9,11 @@ namespace LibraryManagementSystem.Services
 {
     internal static class App
     {
+#if UI_PREVIEW
+        private static readonly IStore Store = new PreviewStore();
+#else
         private static readonly IStore Store = new MySqlHelper();
+#endif
         internal static readonly IAuthenticationService Auth = new AuthenticationService(Store);
         internal static readonly AdministrationService Administration = new AdministrationService(Store, Auth);
         internal static readonly CatalogService Catalog = new CatalogService(Store, Auth);

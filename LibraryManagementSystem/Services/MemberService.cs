@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -21,6 +21,9 @@ namespace LibraryManagementSystem.Services
 
         internal static string Date(object value) => value == DBNull.Value ? "" : Convert.ToDateTime(value).ToString("yyyy-MM-dd");
 
+        internal int LoanLimit(string memberType) =>
+            Run((db, u) => Convert.ToInt32(db.Policy(memberType).Rows[0]["max_loans"]));
+
         public List<MemberDetails> Members() => Run((db, u) =>
         {
             var list = db.Members().AsEnumerable().ToDictionary(r => (int)r["member_id"], r => new MemberDetails
@@ -36,6 +39,7 @@ namespace LibraryManagementSystem.Services
                 Status = (string)r["status"],
                 Registered = Date(r["registered_on"]),
                 Expires = Date(r["expires_on"]),
+                Outstanding = Convert.ToDecimal(r["outstanding"]),
                 Standing = $"Due {r["outstanding"]:0.00}"
             });
             foreach (DataRow r in db.Loans().Rows)
@@ -47,6 +51,7 @@ namespace LibraryManagementSystem.Services
                     Title = (string)r["title"],
                     Accession = (string)r["accession_number"],
                     CheckedOut = Date(r["checked_out_at"]),
+                    Returned = Date(r["returned_at"]),
                     DueDate = Date(r["due_on"]) + (open ? " (open)" : " (returned)")
                 };
                 m.BorrowingHistory.Add(loan);

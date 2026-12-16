@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -26,7 +26,7 @@ namespace LibraryManagementSystem.UI.Dialogs
         public void SetCredentials(string cardNumber, string temporaryPassword)
         {
             instructions.Text = "Sign in using the registered email. Share this password privately.";
-            card.Text = "Library card number: " + cardNumber;
+            card.Text = "School ID: " + cardNumber;
             temporary = temporaryPassword;
             password.Text = "Temporary password: " + new string('\u2022', temporary.Length);
         }

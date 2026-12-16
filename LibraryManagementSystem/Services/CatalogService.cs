@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace LibraryManagementSystem.Services
         void Verify(string accession, string shelf, string status);
     }
 
-    internal sealed class CatalogService : LibraryService, IInventoryService
+    internal sealed partial class CatalogService : LibraryService, IInventoryService
     {
         internal CatalogService(IStore store, IAuthenticationService auth) : base(store, auth) { }
 

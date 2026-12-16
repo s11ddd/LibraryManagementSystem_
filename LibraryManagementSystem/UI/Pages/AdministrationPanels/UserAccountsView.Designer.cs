@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
@@ -19,7 +19,7 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             this.roleCell = new Panel();
             this.roleLabel = new Label();
             this.roleBox = new Panel();
-            this.roleField = new ComboBox();
+            this.roleField = new Choice();
             this.accountsGrid = new DataGridView();
             this.usernameColumn = new DataGridViewTextBoxColumn();
             this.roleColumn = new DataGridViewTextBoxColumn();

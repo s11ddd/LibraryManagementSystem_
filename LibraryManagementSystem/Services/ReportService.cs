@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -37,7 +37,7 @@ namespace LibraryManagementSystem.Services
         internal override DataTable Read(Repository db, DateTime start, DateTime end, string type) => db.Usage(start, end);
     }
 
-    internal sealed class ReportService : LibraryService, IReportService
+    internal sealed partial class ReportService : LibraryService, IReportService
     {
         internal ReportService(IStore store, IAuthenticationService auth) : base(store, auth) { }
 

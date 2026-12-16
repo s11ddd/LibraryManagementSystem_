@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Dialogs
@@ -28,6 +28,9 @@ namespace LibraryManagementSystem.UI.Dialogs
         {
             DoubleBuffered = true;
             InitializeComponent();
+            close.Text = "";
+            close.Image = Surface.CloseImage;
+            close.AccessibleName = "Close";
             RoundedCorners.Apply(cancelButton, 7);
             RoundedCorners.Apply(confirmButton, 7);
             CirculationDialogShape.Apply(this);

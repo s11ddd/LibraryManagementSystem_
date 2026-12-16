@@ -11,7 +11,7 @@ namespace LibraryManagementSystem.UI.Pages.AdministrationPanels
             InitializeComponent();
             RoundedCorners.Apply(accountsTab, 7);
             RoundedCorners.Apply(rulesTab, 7);
-            RoundedCorners.Apply(usernameBox, 6, Color.FromArgb(223, 206, 197));
+            RoundedCorners.ApplyInput(usernameBox);
             RoundedCorners.Apply(roleBox, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(saveButton, 7);
             CatalogButtonAppearance.StyleDisabledState(saveButton, Color.FromArgb(128, 78, 93));

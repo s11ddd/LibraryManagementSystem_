@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -19,6 +19,13 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+#if UI_PREVIEW
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
+            {
+                InitializeReportDesk();
+                return;
+            }
+#endif
             foreach (var button in new[] { export,print })
             {
                 button.Font = circulationTab.Font;
@@ -32,6 +39,7 @@ namespace LibraryManagementSystem.UI.Pages
             }
             export.Click += delegate { PrintOutput.Export(this,currentReport,currentGrid); };
             print.Click += delegate { PrintOutput.Preview(this,currentReport,currentGrid); };
+            Surface.SelectField(circulation.memberTypeField,"All types","Student","Faculty");
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var button in new[] { circulationTab, membersTab, collectionTab, statisticsTab })
@@ -50,6 +58,9 @@ namespace LibraryManagementSystem.UI.Pages
 
         internal void OpenCirculation()
         {
+#if UI_PREVIEW
+            if (reportCard!=null) { ShowSection(0); return; }
+#endif
             SelectReport(circulation, circulation.results, "Reports", circulation.reportNameField.Text);
         }
 
@@ -58,15 +69,15 @@ namespace LibraryManagementSystem.UI.Pages
             currentView = view;
             currentGrid = grid;
             currentReport = report;
-            heading.Text = caption;
+            heading.Text = "Reports";
             var buttons = new[] { circulationTab, membersTab, collectionTab, statisticsTab };
             var views = new UserControl[] { circulation, members, collection, statistics };
             for (int i = 0; i < buttons.Length; i++)
             {
                 bool selected = views[i] == view;
                 views[i].Visible = selected;
-                buttons[i].BackColor = selected ? Color.FromArgb(112, 31, 56) : Color.FromArgb(246, 236, 226);
-                buttons[i].ForeColor = selected ? Color.FromArgb(255, 251, 244) : Color.FromArgb(112, 31, 56);
+                buttons[i].BackColor = selected ? Surface.Wine : Color.Transparent;
+                buttons[i].ForeColor = Surface.Cream;
             }
             ClearOutput();
         }

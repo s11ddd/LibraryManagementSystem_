@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -7,7 +7,7 @@ using LibraryManagementSystem.Data;
 
 namespace LibraryManagementSystem.Services
 {
-    internal sealed class FineService : LibraryService
+    internal sealed partial class FineService : LibraryService
     {
         internal FineService(IStore store, IAuthenticationService auth) : base(store, auth) { }
 

@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,11 +18,15 @@ namespace LibraryManagementSystem.UI.Pages
         private IEnumerable<CatalogTitle> catalogTitles = Enumerable.Empty<CatalogTitle>();
         private CatalogTitle selectedTitle;
 
+        private ComboBox categories;
+
         private void InitializeMemberCatalog()
         {
             AddAccountView(titleDetails, "titleDetails");
             AddAccountView(reserveTitle, "reserveTitle");
             AddAccountView(reservationConfirmed, "reservationConfirmed");
+            categories=Surface.SelectField(catalogSearch.subjectField,"All categories");
+            Surface.ChevronColumn(catalogSearch.records);
             catalogSearch.queryField.TextChanged += delegate { RefreshResults(); };
             catalogSearch.subjectField.TextChanged += delegate { RefreshResults(); };
             catalogSearch.records.CellClick += delegate(object sender, DataGridViewCellEventArgs e) { OpenResult(e.RowIndex); };
@@ -41,7 +45,8 @@ namespace LibraryManagementSystem.UI.Pages
 
         internal void SetCatalogTitles(IEnumerable<CatalogTitle> titles)
         {
-            catalogTitles = titles ?? Enumerable.Empty<CatalogTitle>();
+            catalogTitles = (titles ?? Enumerable.Empty<CatalogTitle>()).ToList();
+            Surface.Categories(categories,catalogSearch.subjectField,catalogTitles);
             RefreshResults();
         }
 
@@ -72,9 +77,12 @@ namespace LibraryManagementSystem.UI.Pages
             grid.Rows.Clear();
             foreach (var title in catalogTitles)
             {
-                if (title.Archived || !Matches(title.Category, subject)) continue;
+                if (title.Archived || (subject.Length>0 && !string.Equals(title.Category,subject,StringComparison.OrdinalIgnoreCase))) continue;
                 if (!Matches(title.Title, query) && !Matches(title.Author, query) && !Matches(title.ISBN, query)) continue;
-                var index = grid.Rows.Add(title.Title, title.Author, Availability(title));
+                string state=Availability(title);
+                string label=state=="Available"?title.Copies.Count(c=>HasStatus(c,"Available"))+" available":
+                    state=="On loan"?"All on loan":state;
+                var index = grid.Rows.Add(title.Title, title.Author, label);
                 grid.Rows[index].Tag = title;
             }
             grid.ClearSelection();
@@ -84,29 +92,31 @@ namespace LibraryManagementSystem.UI.Pages
         {
             if (rowIndex < 0 || rowIndex >= catalogSearch.records.Rows.Count) return;
             selectedTitle = (CatalogTitle)catalogSearch.records.Rows[rowIndex].Tag;
-            if (Availability(selectedTitle) == "On loan")
+            bool canReserve = Availability(selectedTitle)=="On loan" && !reservedTitles.Contains(selectedTitle.Id);
+            using (var details = new Popup(selectedTitle.Title,720,460))
             {
-                ShowReservationPanel(reservedTitles.Contains(selectedTitle.Id));
-                return;
+                details.Body.Add(Surface.Caption(string.Join("   ·   ",new[]{selectedTitle.Author,selectedTitle.Category,selectedTitle.ResourceType}.Where(x=>!string.IsNullOrWhiteSpace(x)))),36);
+                var copies = details.Body.Add(Surface.Grid("Accession","Shelf","Availability"));
+                foreach(var c in selectedTitle.Copies.Where(c=>!HasStatus(c,"Withdrawn")))
+                    copies.Rows.Add(c.Accession,c.Shelf,c.Status=="Borrowed"?"On loan":c.Status);
+                copies.ClearSelection();
+                if(canReserve)
+                {
+                    var reserve=Surface.Btn("Reserve",()=>details.DialogResult=DialogResult.OK,true);
+                    var footer=details.Body.Add(new Panel(),44);
+                    var note=Surface.Caption("All copies are on loan. Join the waiting list.");
+                    note.Dock=DockStyle.Fill;
+                    reserve.Dock=DockStyle.Right;
+                    reserve.MinimumSize=new System.Drawing.Size(118,38);
+                    footer.Controls.Add(note);
+                    footer.Controls.Add(reserve);
+                }
+                else if(reservedTitles.Contains(selectedTitle.Id))
+                    details.Body.Add(Surface.Caption("You already have a reservation for this title."),32);
+                details.ShowOver(this);
+                if(details.DialogResult!=DialogResult.OK || !canReserve)return;
             }
-            titleDetails.titleField.Text = selectedTitle.Title;
-            titleDetails.authorField.Text = selectedTitle.Author;
-            titleDetails.records.Rows.Clear();
-            foreach (var copy in selectedTitle.Copies)
-                titleDetails.records.Rows.Add(copy.Accession, copy.Shelf, copy.Status);
-            titleDetails.records.ClearSelection();
-            ShowPanel(titleDetails, "Title details");
-        }
-
-        private void ShowReservationPanel(bool confirmed)
-        {
-            var field = confirmed ? reservationConfirmed.queryField : reserveTitle.queryField;
-            var grid = confirmed ? reservationConfirmed.records : reserveTitle.records;
-            field.Text = selectedTitle.Title;
-            grid.Rows.Clear();
-            grid.Rows.Add(selectedTitle.Title, selectedTitle.Author, "All copies on loan");
-            grid.ClearSelection();
-            ShowPanel(confirmed ? (Control)reservationConfirmed : reserveTitle, "Catalog");
+            ConfirmSelectedReservation(this,EventArgs.Empty);
         }
 
         private void ConfirmSelectedReservation(object sender, EventArgs e)
@@ -123,7 +133,7 @@ namespace LibraryManagementSystem.UI.Pages
             }
             reservationService.Reserve(selectedTitle.Id);
             RefreshReservations();
-            ShowReservationPanel(true);
+            ShowPanel(reservations,"My reservations");
         }
 
         private readonly Services.IReservationService reservationService = Services.App.Circulation;
@@ -135,8 +145,14 @@ namespace LibraryManagementSystem.UI.Pages
             reservations.records.Rows.Clear();
             foreach (System.Data.DataRow r in list.Rows)
             {
+#if UI_PREVIEW
+                if ((bool)r["active"]) reservedTitles.Add((int)r["title_id"]);
+                reservations.records.Rows.Add(r["title"],Services.MemberService.Date(r["placed_at"]),r["status"],
+                    r.IsNull("pickup_by")?"—":((DateTime)r["pickup_by"]).ToString("dd MMM yyyy, h:mm tt"));
+#else
                 reservedTitles.Add((int)r["title_id"]);
                 reservations.records.Rows.Add(r["title"],Services.MemberService.Date(r["placed_at"]),r["status"]);
+#endif
             }
         }
     }

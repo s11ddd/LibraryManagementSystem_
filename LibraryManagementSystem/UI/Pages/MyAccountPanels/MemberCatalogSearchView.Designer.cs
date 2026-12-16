@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Pages.MyAccountPanels
@@ -64,7 +64,7 @@ namespace LibraryManagementSystem.UI.Pages.MyAccountPanels
             this.subjectLabel.Name = "subjectLabel";
             this.subjectLabel.Dock = DockStyle.Fill;
             this.subjectLabel.Margin = new Padding(8, 0, 0, 0);
-            this.subjectLabel.Text = "Subject";
+            this.subjectLabel.Text = "Category";
             this.subjectLabel.Font = new Font("Geist", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.filters.Controls.Add(this.subjectLabel, 1, 0);
             this.subjectField = new TextBox();

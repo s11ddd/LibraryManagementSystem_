@@ -4,9 +4,7 @@ using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Menus
 {
-    internal enum MemberSection { MyAccount, Catalog }
-
-    public partial class MemberMenu : UserControl
+    public partial class MemberMenu : System.Windows.Forms.UserControl
     {
         internal event Action<MemberSection> PageRequested;
         private readonly Font selectedFont;
@@ -46,4 +44,6 @@ namespace LibraryManagementSystem.UI.Menus
             button.FlatAppearance.MouseOverBackColor = selected ? cream : burgundy;
         }
     }
+
+    internal enum MemberSection { MyAccount, Catalog }
 }

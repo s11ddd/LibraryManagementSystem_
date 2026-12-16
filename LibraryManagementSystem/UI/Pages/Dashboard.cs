@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -28,6 +28,8 @@ namespace LibraryManagementSystem.UI.Pages
             dailyCards.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             totalsPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             overduePanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            Notices.Attach(notifications);
+            TableAppearance.FitLabels(this);
             TableAppearance.Apply(loanTable, dividersOnly: true);
             SizeChanged += delegate { ResizeLoans(); };
             Load += delegate

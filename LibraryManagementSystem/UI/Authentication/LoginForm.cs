@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Services;
+﻿using LibraryManagementSystem.Services;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -21,6 +21,9 @@ namespace LibraryManagementSystem.UI.Authentication
         public LoginForm()
         {
             InitializeComponent();
+#if UI_PREVIEW
+            subtitleLabel.Text = "Preview · sample data";
+#endif
             // The Designer canvas includes the area where the mascot extends over the desktop.
             foreach (Control control in Controls)
                 control.Left -= MascotOverhang;
@@ -94,6 +97,9 @@ namespace LibraryManagementSystem.UI.Authentication
                 using (var main = user.Role == "Library Member" ? MainForm.CreateMember() :
                     new MainForm(user.Role == "Library Staff"))
                 {
+#if UI_PREVIEW
+                    main.Text += "  [Preview — temporary data]";
+#endif
                     main.RefreshHome();
                     mascotWindow.Hide();
                     Hide();

@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,8 +31,17 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+#if UI_PREVIEW
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
+            {
+                InitializeCatalogDesk();
+                return;
+            }
+#endif
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
+            list.NewTitleButton.BackColor=Surface.Wine;
+            list.NewTitleButton.ForeColor=Surface.Cream;
             list.NewTitleButton.Click += delegate { StartNewTitle(); };
             list.ArchivedTitlesButton.Click += delegate { ShowArchives(); };
             list.ImportTitlesButton.Click += delegate {
@@ -42,6 +51,14 @@ namespace LibraryManagementSystem.UI.Pages
             };
             list.TitleAuthorISBNOrAccessionField.TextChanged += delegate { RefreshList(); };
             list.CategoryField.TextChanged += delegate { RefreshList(); };
+            list.TitlesGrid.Columns[0].FillWeight=160;
+            list.TitlesGrid.Columns[1].FillWeight=118;
+            list.TitlesGrid.Columns[2].FillWeight=92;
+            list.TitlesGrid.Columns[2].HeaderText="Category";
+            list.TitlesGrid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Available",MinimumWidth=90,FillWeight=82});
+            list.TitlesGrid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Total",MinimumWidth=57,FillWeight=50});
+            Surface.ChevronColumn(list.TitlesGrid);
+            categoryFilter=Surface.SelectField(list.CategoryField,"All categories");
             OnRow(list.TitlesGrid, OpenTitle);
             OnRow(search.TitlesGrid, SelectResult);
             OnRow(archives.TitlesGrid, RestoreTitle);
@@ -101,10 +118,16 @@ namespace LibraryManagementSystem.UI.Pages
             importView.TitlesGrid.ClearSelection();
         }
 
+        private readonly ComboBox categoryFilter;
+
         public void SetTitles(IEnumerable<CatalogTitle> records)
         {
             titles.Clear();
             if (records != null) titles.AddRange(records);
+#if UI_PREVIEW
+            if (catalogCard != null) { ShowTitles(); return; }
+#endif
+            Surface.Categories(categoryFilter,list.CategoryField,titles);
             ShowCatalog();
         }
 
@@ -158,7 +181,7 @@ namespace LibraryManagementSystem.UI.Pages
 
         private IEnumerable<CatalogTitle> FindTitles(string query, string category)
         {
-            return titles.Where(t => !t.Archived && Matches(t.Category, category) &&
+            return titles.Where(t => !t.Archived && (category.Length==0 || string.Equals(t.Category,category,StringComparison.OrdinalIgnoreCase)) &&
                 (Matches(t.Title, query) || Matches(t.Author, query) || Matches(t.ISBN, query) ||
                  t.Copies.Any(copy => Matches(copy.Accession, query))));
         }
@@ -186,7 +209,8 @@ namespace LibraryManagementSystem.UI.Pages
         {
             list.TitlesGrid.Rows.Clear();
             foreach (var title in FindTitles(list.TitleAuthorISBNOrAccessionField.Text, list.CategoryField.Text))
-                AddTitleRow(list.TitlesGrid, title, title.Copies.Count);
+                list.TitlesGrid.Rows[list.TitlesGrid.Rows.Add(title.Title,title.Author,title.Category,
+                    title.Copies.Count(c=>c.Status=="Available"),title.Copies.Count(c=>c.Status!="Withdrawn"))].Tag=title;
             list.TitlesGrid.ClearSelection();
         }
 
@@ -234,7 +258,7 @@ namespace LibraryManagementSystem.UI.Pages
             create.PublisherField.Text = draft.Publisher;
             create.PublicationYearField.Text = draft.PublicationYear;
             basicFields.Capture(create);
-            ShowPanel(create, "New catalog title");
+            TitleDialog(true);
         }
 
         private void StartEdit()
@@ -267,7 +291,7 @@ namespace LibraryManagementSystem.UI.Pages
             editor.PublisherField.Text = draft.Publisher;
             editor.PublicationYearField.Text = draft.PublicationYear;
             basicFields.Capture(editor);
-            ShowPanel(editor, "Edit catalog title");
+            TitleDialog(false);
         }
 
         private void ReadNew()

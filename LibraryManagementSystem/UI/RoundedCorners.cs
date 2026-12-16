@@ -7,6 +7,34 @@ namespace LibraryManagementSystem.UI
 {
     internal static class RoundedCorners
     {
+        public static void ApplyInput(Control box, Color? borderColor = null)
+        {
+            box.SizeChanged += (s,e) => ApplyInputShape(box);
+            box.Paint += (sender, args) =>
+            {
+                DrawInputOutline(box,args.Graphics,borderColor ?? Color.FromArgb(200,165,153));
+            };
+            ApplyInputShape(box);
+        }
+
+        internal static void ApplyInputShape(Control box)
+        {
+            using (var clip = Outline(box.ClientSize,8,0))
+                box.Region = new Region(clip);
+            box.Invalidate();
+        }
+
+        internal static void DrawInputOutline(Control box, Graphics g, Color stroke)
+        {
+            if (box.Width < 3 || box.Height < 3) return;
+            var state = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+            using (var path = Outline(box.ClientSize,8,0.5f))
+            using (var pen = new Pen(stroke)) g.DrawPath(pen,path);
+            g.Restore(state);
+        }
+
         public static void Apply(Control control, int radius, Color? borderColor = null)
         {
             Control parent = control.Parent;
@@ -65,6 +93,8 @@ namespace LibraryManagementSystem.UI
             control.SizeChanged += UpdateClip;
             control.LocationChanged += InvalidateEdge;
             control.BackColorChanged += InvalidateEdge;
+            // Hiding a shaped control only clears its inner region. The parent draws the outer edge.
+            control.VisibleChanged += InvalidateEdge;
             control.Disposed += delegate { parent.Paint -= PaintEdge; };
             UpdateClip(control, EventArgs.Empty);
         }

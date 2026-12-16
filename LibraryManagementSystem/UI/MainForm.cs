@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -88,6 +88,20 @@ namespace LibraryManagementSystem.UI
             }
         }
 
+#if UI_PREVIEW
+        internal void OpenNotice(NoticeTarget target)
+        {
+            if(memberAccount!=null) { memberAccount.OpenNotice(target); return; }
+            switch(target)
+            {
+                case NoticeTarget.Inventory: OpenInventory(); break;
+                case NoticeTarget.Members: OpenMembers(); break;
+                case NoticeTarget.Reservations:
+                    if(ShowPage(circulation))circulation.OpenReservations();
+                    break;
+            }
+        }
+#endif
         private void OpenMembers() { if (ShowPage(members)) members.ShowDirectory(); }
         private void OpenCatalog() { if (ShowPage(catalog)) catalog.Reload(); }
         private void OpenInventory() { if (ShowPage(inventory)) inventory.SetTitles(Services.App.Catalog.Catalog()); }
@@ -105,6 +119,13 @@ namespace LibraryManagementSystem.UI
             menu.FinesRequested += delegate { OpenFines(); };
             circulation.PaymentRequested += delegate { if (ShowPage(fines)) fines.OpenCharge(circulation.ReturnCharge); };
             menu.InventoryRequested += delegate { OpenInventory(); };
+#if UI_PREVIEW
+            catalog.InventoryRequested += title => {
+                if (!ShowPage(inventory)) return;
+                inventory.SetTitles(Services.App.Catalog.Catalog());
+                inventory.FindTitle(title);
+            };
+#endif
             menu.CatalogRequested += delegate { OpenCatalog(); };
             menu.MembersRequested += delegate { OpenMembers(); };
             members.CirculationRequested += delegate(Pages.MemberCirculationAction action, MemberDetails member)

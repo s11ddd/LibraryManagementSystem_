@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace LibraryManagementSystem.Models
 {
@@ -27,6 +27,9 @@ namespace LibraryManagementSystem.Models
 
     public sealed class CatalogCopy
     {
+#if UI_PREVIEW
+        internal System.DateTime? Verified { get; set; }
+#endif
         internal int CopyId { get; set; }
         public string Accession { get; set; }
         public string Shelf { get; set; }

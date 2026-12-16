@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -23,6 +23,8 @@ namespace LibraryManagementSystem.UI
 
         public static void Attach(UserControl page, params Control[] cards)
         {
+            Notices.Attach(page.Controls["bell"]);
+            TableAppearance.FitLabels(page);
             TableAppearance.ApplyToChildren(page);
             void Initialize(object sender, EventArgs e)
             {
@@ -37,7 +39,9 @@ namespace LibraryManagementSystem.UI
         {
             this.page = page;
             this.cards = cards;
-            page.AutoScroll = false;
+            page.AutoScroll = true;
+            page.AutoScrollMargin = new Size(0, 20);
+            if (page is Pages.MyAccount) MoveActions(page.Controls["tabs"]);
             foreach (Control card in cards)
             {
                 cardRightInsets[card] = Math.Max(Inset, page.ClientSize.Width - card.Right);
@@ -76,7 +80,7 @@ namespace LibraryManagementSystem.UI
                     Prepare(child);
                 if (child is DataGridView grid)
                 {
-                    grid.ScrollBars = ScrollBars.Vertical;
+                    grid.ScrollBars = ScrollBars.Both;
                     grid.EnableHeadersVisualStyles = false;
                     var cellBack = grid.DefaultCellStyle.BackColor.IsEmpty
                         ? Color.FromArgb(255, 251, 244) : grid.DefaultCellStyle.BackColor;
@@ -137,7 +141,18 @@ namespace LibraryManagementSystem.UI
                 }
             }
             host.Controls.Add(group);
-            group.Location = Point.Empty;
+            group.Location = target == tabs ? new Point(6,0) : Point.Empty;
+            if (target == tabs)
+            {
+                host.Paint += (s,e) => e.Graphics.DrawLine(Pens.FloralWhite,0,host.Height-1,host.Width-1,host.Height-1);
+                foreach (Button item in group.Controls.OfType<Button>())
+                {
+                    item.FlatAppearance.MouseOverBackColor = Surface.Wine;
+                    item.FlatAppearance.MouseDownBackColor = Surface.Wine;
+                    item.ForeColor = Surface.Cream;
+                    if (item.BackColor != Surface.Wine) item.BackColor = Color.Transparent;
+                }
+            }
             page.Controls.Add(host);
             owner.VisibleChanged += delegate { host.Visible = owner.Visible; Arrange(owner, EventArgs.Empty); };
             group.VisibleChanged += Arrange;
@@ -154,6 +169,7 @@ namespace LibraryManagementSystem.UI
             page.SuspendLayout();
             try
             {
+                page.AutoScrollPosition = Point.Empty;
                 card.Width = Math.Max(0, page.ClientSize.Width - card.Left - cardRightInsets[card]);
                 // Recalculate anchored widths from the original designer bounds.
                 // This keeps nested tables and panels from accumulating width
@@ -161,23 +177,23 @@ namespace LibraryManagementSystem.UI
                 ResizeAnchoredWidths(card);
                 int left = card.Left;
                 int right = card.Right;
-                int top = 108;
+                int top = 96;
                 var modes = Measure(tabs);
                 var commands = Measure(actions);
                 foreach (var host in modes)
                 {
-                    host.Location = new Point(left, top);
+                    host.Location = new Point(page is Pages.MyAccount ? right-host.Width : left, top);
                     left += host.Width + 9;
                 }
                 int width = commands.Sum(c => c.Width + 9) - 9;
-                if (right - width < left && modes.Length > 0) top += 44;
-                int x = right - width;
+                if (right - width < left && modes.Length > 0) top += modes.Max(h=>h.Height)+8;
+                int x = Math.Max(card.Left,right - width);
                 foreach (var host in commands)
                 {
                     host.Location = new Point(x, top);
                     x += host.Width + 9;
                 }
-                card.Top = top + 54;
+                card.Top = Math.Max(top + 51, modes.Length == 0 ? 0 : modes.Max(h=>h.Bottom)+10);
                 var visible = new List<Control>();
                 CollectRows(card, visible);
                 int height = 2 * Inset;
@@ -199,6 +215,16 @@ namespace LibraryManagementSystem.UI
                     int available = page.ClientSize.Height - card.Top - 34;
                     extra = Math.Max(0, available - height);
                 }
+                // Share small windows between the grids before scrolling the whole page.
+                int shortage = Math.Max(0, height - (page.ClientSize.Height - card.Top - 32));
+                var shrink = new Dictionary<Control,int>();
+                foreach (var row in flexible.OrderByDescending(r=>original[r].Height))
+                {
+                    int amount = Math.Min(shortage,Math.Max(0,original[row].Height-155));
+                    shrink[row]=amount;
+                    shortage-=amount;
+                    height-=amount;
+                }
                 card.Height = height + extra;
                 var offsets = new Dictionary<Control, int> { [card] = 0 };
                 int y = Inset;
@@ -207,7 +233,7 @@ namespace LibraryManagementSystem.UI
                 {
                     y += Gap(previous, row);
                     int rowHeight = original[row].Height;
-                    if (flexible.Contains(row)) rowHeight += extra / flexible.Count;
+                    if (flexible.Contains(row)) rowHeight += extra / flexible.Count - shrink[row];
                     row.SetBounds(row.Left, y - ParentOffset(row.Parent, card, y, offsets), row.Width, rowHeight);
                     y += rowHeight;
                     previous = row;
@@ -259,6 +285,7 @@ namespace LibraryManagementSystem.UI
                     continue;
                 }
                 host.Size = group.AutoSize ? group.GetPreferredSize(Size.Empty) : group.Size;
+                if (group.Name == "tabs") host.Size = new Size(host.Width+12,host.Height+7);
                 visible.Add(host);
             }
             return visible.ToArray();

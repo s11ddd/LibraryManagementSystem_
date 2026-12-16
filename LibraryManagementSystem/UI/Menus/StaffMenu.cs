@@ -5,9 +5,7 @@ using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Menus
 {
-    internal enum StaffSection { Circulation, Members, Catalog, Inventory, Fines }
-
-    public partial class StaffMenu : UserControl
+    public partial class StaffMenu : System.Windows.Forms.UserControl
     {
         internal event Action<StaffSection> PageRequested;
         private readonly Dictionary<StaffSection, Button> buttons;
@@ -51,4 +49,6 @@ namespace LibraryManagementSystem.UI.Menus
             }
         }
     }
+
+    internal enum StaffSection { Circulation, Members, Catalog, Inventory, Fines }
 }

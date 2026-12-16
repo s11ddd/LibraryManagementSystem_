@@ -8,7 +8,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
         public CatalogListView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(TitleAuthorISBNOrAccessionBox, 6, Color.FromArgb(223, 206, 197));
+            RoundedCorners.ApplyInput(TitleAuthorISBNOrAccessionBox);
             RoundedCorners.Apply(CategoryBox, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(ArchivedTitlesButton, 7);
             RoundedCorners.Apply(ImportTitlesButton, 7);

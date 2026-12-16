@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -32,7 +32,35 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Preview|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <OutputPath>bin\Preview\</OutputPath>
+    <AppConfig>Preview\Preview.config</AppConfig>
+    <DefineConstants>TRACE;UI_PREVIEW</DefineConstants>
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets\icons\DropdownArrow.png" />
+    <Content Include="Assets\icons\DropdownArrow.svg" />
+    <EmbeddedResource Include="Assets\icons\ChevronRight.png" />
+    <Content Include="Assets\icons\ChevronRight.svg" />
+    <EmbeddedResource Include="Assets\icons\CloseIcon.png" />
+    <Content Include="Assets\icons\CloseIcon.svg" />
+    <EmbeddedResource Include="Assets\icons\Unread.png" />
+    <Content Include="Assets\icons\Unread.svg" />
+    <Compile Include="UI\Workspace\MemberProfile.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Workspace\NameFields.cs" />
+    <Compile Include="UI\Workspace\Notices.cs" />
+    <Compile Include="UI\Workspace\Surface.cs" />
+    <Compile Include="UI\Workspace\Choice.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Workspace\TitleDialog.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsBase" />
@@ -538,7 +566,54 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Data\*.cs;Models\*.cs;Services\*.cs" />
+    <Compile Include="Models\*.cs;Services\*.cs" />
+    <Compile Include="Data\*.cs" Condition="'$(Configuration)' != 'Preview'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Preview'">
+    <Compile Include="Preview\Accounts.cs" />
+    <Compile Include="Preview\AdministrationDesk.cs" />
+    <Compile Include="Preview\Notifications.cs" />
+    <Compile Include="Preview\NotificationMenu.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\BorrowingCart.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Catalog.cs" />
+    <Compile Include="Preview\CatalogDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\CatalogDialogs.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\CatalogChanges.cs" />
+    <Compile Include="Preview\InventoryDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Circulation.cs" />
+    <Compile Include="Preview\DeskLayout.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\DeskService.cs" />
+    <Compile Include="Preview\FinePayments.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\FineTransactions.cs" />
+    <Compile Include="Preview\LoanSelection.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\PreviewStore.cs" />
+    <Compile Include="Preview\Reports.cs" />
+    <Compile Include="Preview\ReportData.cs" />
+    <Compile Include="Preview\ReportDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Reservations.cs" />
+    <Compile Include="Preview\ReservationView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
     <None Include="Database\*.sql" />
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.IO.Compression" />

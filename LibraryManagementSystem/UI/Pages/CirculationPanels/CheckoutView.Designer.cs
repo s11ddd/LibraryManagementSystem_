@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -73,7 +73,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.memberIdLabel.Name = "memberIdLabel";
             this.memberIdLabel.Location = new Point(0, 0);
             this.memberIdLabel.Size = new Size(342, 18);
-            this.memberIdLabel.Text = "Member ID";
+            this.memberIdLabel.Text = "School ID";
             this.memberIdLabel.Font = new Font("Geist SemiBold", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.memberIdLabel.TextAlign = ContentAlignment.MiddleLeft;
             this.memberIdLabel.BackColor = Color.Transparent;
@@ -345,7 +345,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
             this.scanAnother.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             this.scanAnother.MinimumSize = new Size(161, 35);
             this.scanAnother.Padding = new Padding(7, 0, 7, 0);
-            this.scanAnother.Text = "Scan another member";
+            this.scanAnother.Text = "Find another member";
             this.scanAnother.Font = new Font("Geist SemiBold", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.scanAnother.FlatStyle = FlatStyle.Flat;
             this.scanAnother.FlatAppearance.BorderSize = 0;
