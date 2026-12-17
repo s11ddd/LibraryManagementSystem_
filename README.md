@@ -2,7 +2,11 @@
 
 The existing Windows Forms application now uses MySQL for cataloging, circulation, membership, inventory, payments, reservations, reports and administration. The goal is a shared record of physical copies and member activity across the three role menus.
 
-## Development setup
+## UM account setup (schema v2)
+
+Follow [the MySQL sign-in instructions](PREVIEW.md) for Debug, Preview and Release. Skip the legacy scripts below if using schema v2.
+
+## Legacy development setup (schema v1 only)
 
 1. Install Visual Studio 2026 with the .NET desktop development workload, the .NET Framework 4.7.2 targeting pack, and MySQL Server 8.0.16 or later. The tested version is 8.0.43. Use the MySQL client with UTF-8 support.
 2. Start with an empty development instance. From the repository root, open the client with `mysql --default-character-set=utf8mb4 -u root -p`. Execute the two commands below in order. Stop on any error. These are one-time scripts for a new installation. They do not migrate existing tables.

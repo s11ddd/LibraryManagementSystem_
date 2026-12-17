@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace LibraryManagementSystem.Models
 {
@@ -16,6 +16,7 @@ namespace LibraryManagementSystem.Models
         public string Registered { get; set; }
         public string Expires { get; set; }
         public string Standing { get; set; }
+        internal decimal Outstanding { get; set; }
         public bool CheckoutRestricted { get; set; }
         public List<MemberLoan> BorrowingHistory { get; } = new List<MemberLoan>();
         public List<MemberLoan> OverdueLoans { get; } = new List<MemberLoan>();
@@ -31,5 +32,6 @@ namespace LibraryManagementSystem.Models
         public string Accession { get; set; }
         public string CheckedOut { get; set; }
         public string DueDate { get; set; }
+        internal string Returned { get; set; }
     }
 }

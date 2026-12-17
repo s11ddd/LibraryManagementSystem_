@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
@@ -67,12 +67,17 @@ namespace LibraryManagementSystem.UI
             {
                 if (DialogBackdrop.Show(owner, picker.ShowDialog) != DialogResult.OK) return;
                 using (var file = new StreamWriter(picker.FileName, false, new UTF8Encoding(true)))
-                {
-                    file.WriteLine(string.Join(",", grid.Columns.Cast<DataGridViewColumn>().Select(c => Quote(c.HeaderText))));
-                    foreach (DataGridViewRow row in grid.Rows)
-                        file.WriteLine(string.Join(",", row.Cells.Cast<DataGridViewCell>().Select(c => Quote(Convert.ToString(c.FormattedValue)))));
-                }
+                    WriteCsv(file,grid);
             }
+        }
+
+        internal static void WriteCsv(TextWriter file, DataGridView grid)
+        {
+            var columns=grid.Columns.Cast<DataGridViewColumn>().Where(c=>!(c is DataGridViewImageColumn)).ToArray();
+            file.WriteLine(string.Join(",",columns.Select(c=>Quote(c.HeaderText))));
+            foreach(DataGridViewRow row in grid.Rows)
+                if(!row.IsNewRow)
+                    file.WriteLine(string.Join(",",columns.Select(c=>Quote(Convert.ToString(row.Cells[c.Index].FormattedValue)))));
         }
     }
 }

@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Services;
+﻿using LibraryManagementSystem.Services;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -18,9 +18,15 @@ namespace LibraryManagementSystem.UI.Authentication
 
         private bool ready;
 
-        public LoginForm()
+        private readonly bool firstSignIn;
+
+        public LoginForm() : this(false) { }
+
+        internal LoginForm(bool firstSignIn)
         {
+            this.firstSignIn = firstSignIn;
             InitializeComponent();
+            if (firstSignIn) ConfigurePasswordScreen();
             // The Designer canvas includes the area where the mascot extends over the desktop.
             foreach (Control control in Controls)
                 control.Left -= MascotOverhang;
@@ -58,12 +64,19 @@ namespace LibraryManagementSystem.UI.Authentication
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            if (firstSignIn)
+            {
+                // Center the entire design, including the illustration outside the glass.
+                Rectangle area = Screen.FromControl(this).WorkingArea;
+                Left = area.Left + Math.Min(area.Width - Width, (area.Width - Width + MascotOverhang) / 2);
+            }
             mascotWindow = new MascotWindow();
             AddOwnedForm(mascotWindow);
             PositionMascot();
             mascotWindow.Show(this);
-            fields = new LoginFieldsWindow(this, email, password, visibility, submit, false);
-            fields.SignInRequested += SignIn;
+            fields = new LoginFieldsWindow(this, email, password, visibility, submit, firstSignIn);
+            if (firstSignIn) fields.SignInRequested += SavePassword;
+            else fields.SignInRequested += SignIn;
             fields.Show();
             fields.Align();
         }
@@ -73,27 +86,33 @@ namespace LibraryManagementSystem.UI.Authentication
         private async void SignIn(object sender, EventArgs e)
         {
             if (signingIn) return;
+            string emailAddress = fields.Email, entered = fields.Password; //getting user input
+            if (!AuthenticationService.IsUniversityEmail(emailAddress))
+            {
+                fields.ShowSignInError(AuthenticationService.EmailGuidance);
+                return;
+            }
             signingIn = true;
-            string emailAddress = fields.Email, entered = fields.Password;
             try
             {
-                var user = await System.Threading.Tasks.Task.Run(() => App.Auth.Login(emailAddress, entered));
+                var user = await System.Threading.Tasks.Task.Run(() => App.Auth.Login(emailAddress, entered)); //Authenticating the user
                 if (IsDisposed) return;
                 if (user == null) { fields.ShowSignInError(); return; }
                 fields.ResetSignIn();
                 fields.Hide();
                 if (user.Temporary)
                 {
-                    using (var dialog = new Dialogs.PasswordDialog())
-                    {
-                        if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
-                        var replacement = dialog.Password;
-                        await System.Threading.Tasks.Task.Run(() => App.Auth.ChangePassword(replacement));
-                    }
+                    mascotWindow.Hide();
+                    Hide();
+                    using (var dialog = new LoginForm(true))//true
+                        if (dialog.ShowDialog() != DialogResult.OK) return;
                 }
                 using (var main = user.Role == "Library Member" ? MainForm.CreateMember() :
                     new MainForm(user.Role == "Library Staff"))
                 {
+#if UI_PREVIEW
+                    main.Text += "  [MySQL]";
+#endif
                     main.RefreshHome();
                     mascotWindow.Hide();
                     Hide();
@@ -322,7 +341,7 @@ namespace LibraryManagementSystem.UI.Authentication
                 finally { layer.UnlockBits(bits); }
             }
         }
-        private void DrawCaption(Graphics g, Label label)
+        private void DrawCaption(Graphics g, Label label) 
         {
             int alignment = (int)label.TextAlign;
             using (var format = new StringFormat {
@@ -330,7 +349,7 @@ namespace LibraryManagementSystem.UI.Authentication
                     (alignment & 0x444) != 0 ? StringAlignment.Far : StringAlignment.Near,
                 LineAlignment = alignment >= 256 ? StringAlignment.Far :
                     alignment >= 16 ? StringAlignment.Center : StringAlignment.Near })
-            using (var brush = new SolidBrush(label == subtitleLabel ? Color.FromArgb(179, label.ForeColor) : label.ForeColor))
+            using (var brush = new SolidBrush(label.ForeColor))
             {
                 if (label == titleLabel && label.Width > 0)
                 {
@@ -368,7 +387,7 @@ namespace LibraryManagementSystem.UI.Authentication
             if (disposing)
             {
                 ready = false;
-                if (fields != null && fields.IsVisible) fields.Close();
+                fields?.Close();
                 if (components != null) components.Dispose();
 
                 if (mascotWindow != null) mascotWindow.Dispose();
@@ -387,6 +406,11 @@ namespace LibraryManagementSystem.UI.Authentication
         }
 
         private void titleLabel_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void signInLabel_Click(object sender, EventArgs e)
         {
 
         }

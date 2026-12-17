@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -11,38 +11,32 @@ namespace LibraryManagementSystem.UI.Pages
 {
     public partial class Fines : UserControl
     {
-        private readonly List<FineCharge> charges = new List<FineCharge>();
-
-        private readonly Button printReceipt = new Button { Text = "Print receipt", Width = 130, Height = 35, Visible = false };
-        private string receiptCode;
-        private decimal paid;
-        private FineCharge SelectedCharge => chargesGrid.CurrentRow?.Tag as FineCharge;
-        private decimal Outstanding => MatchingCharges().Sum(charge => charge.Balance);
-
         public Fines()
         {
             DoubleBuffered = true;
             InitializeComponent();
-            printReceipt.BackColor = lookup.BackColor;
-            printReceipt.ForeColor = lookup.ForeColor;
-            printReceipt.Font = lookup.Font;
-            printReceipt.FlatStyle = FlatStyle.Flat;
-            printReceipt.FlatAppearance.BorderSize = 0;
-            content.Controls.Add(printReceipt);
-            RoundedCorners.Apply(printReceipt, 7);
-            printReceipt.Click += delegate {
-                using (var receipt = new DataGridView { AllowUserToAddRows = false })
-                {
-                    receipt.Columns.Add("method","Method");
-                    receipt.Columns.Add("paid","Paid");
-                    receipt.Columns.Add("remaining","Balance");
-                    receipt.Rows.Add(methodField.Text, paid.ToString("0.00"), Outstanding.ToString("0.00"));
-                    PrintOutput.Preview(this,"Payment " + receiptCode + " · " + memberField.Text,receipt);
-                }
-            };
+#if UI_PREVIEW
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
+                InitializePayments();
+#else
+            InitializePayments();
+#endif
+        }
+
+#if !UI_PREVIEW
+        private readonly List<FineCharge> charges = new List<FineCharge>();
+
+        private FineCharge SelectedCharge => chargesGrid.CurrentRow?.Tag as FineCharge;
+        private decimal Outstanding => MatchingCharges().Sum(charge => charge.Balance);
+
+        private void InitializePayments()
+        {
+            memberLabel.Text="School ID";
+            Surface.SelectField(methodField,"Select method","Cash","Card","GCash");
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
-            foreach (var box in new[] { memberBox, outstandingBox, amountBox, methodBox })
+            RoundedCorners.ApplyInput(memberBox);
+            foreach (var box in new[] { outstandingBox, amountBox, methodBox })
                 RoundedCorners.Apply(box, 6, Color.FromArgb(223, 206, 197));
             foreach (var button in new[] { paymentTab, waiverButton, recordPayment, lookup })
                 RoundedCorners.Apply(button, 7);
@@ -99,7 +93,7 @@ namespace LibraryManagementSystem.UI.Pages
                 var row = chargesGrid.Rows[chargesGrid.Rows.Add(charge.Description, charge.Assessed, charge.Balance.ToString("0.00"))];
                 row.Tag = charge;
             }
-            outstandingField.Text = chargesGrid.Rows.Count == 0 ? "" : Outstanding.ToString("0.00");
+            outstandingField.Text = chargesGrid.Rows.Count == 0 ? "" : Surface.Money(Outstanding);
             UpdateActions();
         }
 
@@ -126,9 +120,8 @@ namespace LibraryManagementSystem.UI.Pages
                 dialog.Display(charge.MemberId + " · " + charge.Description, methodField.Text.Trim(), Outstanding, amount);
                 if (DialogBackdrop.Show(this, dialog.ShowDialog) != DialogResult.OK) return;
             }
-            receiptCode = Services.App.Fine.Pay(charge.Id,amount,methodField.Text.Trim());
+            var receiptCode = Services.App.Fine.Pay(charge.Id,amount,methodField.Text.Trim());
             SetCharges(Services.App.Fine.Charges());
-            paid = amount;
             SetReceipt($"Paid {amount:0.00} · Receipt {receiptCode} · Remaining balance {Outstanding:0.00}");
         }
 
@@ -149,11 +142,10 @@ namespace LibraryManagementSystem.UI.Pages
         private void SetReceipt(string message)
         {
             bool receipt = message != null;
-            if (!receipt) receiptCode = null;
-            printReceipt.Visible = receipt && receiptCode != null;
             confirmation.Text = message ?? "";
             confirmation.Visible = lookup.Visible = memberField.ReadOnly = receipt;
             actions.Visible = editRow.Visible = recordPayment.Visible = !receipt;
         }
+#endif
     }
 }

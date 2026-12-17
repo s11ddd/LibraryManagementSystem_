@@ -32,7 +32,38 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Preview|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <OutputPath>bin\Preview\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LegacyDatabaseTests)' != 'true'">
+    <AppConfig>Preview\Preview.config</AppConfig>
+    <DefineConstants>$(DefineConstants);UI_PREVIEW</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets\icons\DropdownArrow.png" />
+    <Content Include="Assets\icons\DropdownArrow.svg" />
+    <EmbeddedResource Include="Assets\icons\ChevronRight.png" />
+    <Content Include="Assets\icons\ChevronRight.svg" />
+    <EmbeddedResource Include="Assets\icons\CloseIcon.png" />
+    <Content Include="Assets\icons\CloseIcon.svg" />
+    <EmbeddedResource Include="Assets\icons\Unread.png" />
+    <Content Include="Assets\icons\Unread.svg" />
+    <Compile Include="UI\Workspace\MemberProfile.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Workspace\NameFields.cs" />
+    <Compile Include="UI\Workspace\Notices.cs" />
+    <Compile Include="UI\Workspace\Surface.cs" />
+    <Compile Include="UI\Workspace\Choice.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Workspace\TitleDialog.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsBase" />
@@ -45,6 +76,7 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Configuration" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" />
@@ -97,6 +129,9 @@
     <None Include="Assets\icons\Navigation\Reports.svg" />
     <None Include="Assets\icons\Navigation\ReportsActive.svg" />
     <None Include="Assets\icons\Navigation\Signout.svg" />
+    <EmbeddedResource Include="UI\Pages\CatalogPanels\NewTitleView.resx">
+      <DependentUpon>NewTitleView.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="UI\Pages\Circulation.resx">
       <DependentUpon>Circulation.cs</DependentUpon>
     </EmbeddedResource>
@@ -128,7 +163,8 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="UI\PrintOutput.cs" />
-    <Compile Include="UI\Dialogs\PasswordDialog.cs">
+    <Compile Include="UI\Authentication\LoginForm.Password.cs">
+      <DependentUpon>LoginForm.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -538,7 +574,64 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Data\*.cs;Models\*.cs;Services\*.cs" />
+    <Compile Include="Models\*.cs;Services\*.cs" />
+    <Compile Include="Data\*.cs" Condition="'$(LegacyDatabaseTests)' == 'true'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LegacyDatabaseTests)' != 'true'">
+    <Compile Include="Data\MySqlHelper.cs" />
+    <Compile Include="Data\AccountSetup.cs" />
+    <Compile Include="Preview\Accounts.cs" />
+    <Compile Include="Preview\MemberDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\MemberActivity.cs" />
+    <Compile Include="Preview\AdministrationDesk.cs" />
+    <Compile Include="Preview\Notifications.cs" />
+    <Compile Include="Preview\NotificationMenu.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\BorrowingCart.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Catalog.cs" />
+    <Compile Include="Preview\CatalogDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\CatalogDialogs.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\CatalogChanges.cs" />
+    <Compile Include="Preview\InventoryDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Circulation.cs" />
+    <Compile Include="Preview\DeskLayout.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\DeskService.cs" />
+    <Compile Include="Preview\FinePayments.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\FineTransactions.cs" />
+    <Compile Include="Preview\LoanSelection.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\PreviewStore.cs" />
+    <Compile Include="Preview\MySqlSnapshot.cs" />
+    <Compile Include="Preview\MySqlCatalog.cs" />
+    <Compile Include="Preview\Reports.cs" />
+    <Compile Include="Preview\ReportData.cs" />
+    <Compile Include="Preview\ReportReader.cs" />
+    <Compile Include="Preview\ReportCatalog.cs" />
+    <Compile Include="Preview\ReportDesk.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Preview\Reservations.cs" />
+    <Compile Include="Preview\ReservationView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
     <None Include="Database\*.sql" />
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.IO.Compression" />

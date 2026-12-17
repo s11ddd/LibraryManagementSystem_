@@ -2,4 +2,10 @@
   <ItemGroup>
     <Compile Include="..\Tests\$(StartupObject).cs" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Preview' and '$(StartupObject)' != 'ConnectedSnapshot' and '$(StartupObject)' != 'PersistenceSmoke'">
+    <DefineConstants>$(DefineConstants);TEST_FIXTURES</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Preview' and '$(StartupObject)' != 'ConnectedSnapshot' and '$(StartupObject)' != 'PersistenceSmoke'">
+    <Compile Include="..\Tests\PreviewFixtures.cs" />
+  </ItemGroup>
 </Project>

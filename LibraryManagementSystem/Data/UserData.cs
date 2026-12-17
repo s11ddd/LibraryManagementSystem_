@@ -8,18 +8,9 @@ namespace LibraryManagementSystem.Data
 {
     internal sealed partial class Repository
     {
-        internal DataRow Login(string email) =>
-            Query("SELECT * FROM UserAccount WHERE login_email=@p0 AND enabled", email).AsEnumerable().SingleOrDefault();
-
         internal bool Active(User user) =>
             Query(@"SELECT account_id FROM UserAccount WHERE account_id=@p0 AND role=@p1 AND enabled
                 AND NOT must_change AND COALESCE(member_id,0)=@p2 LOCK IN SHARE MODE", user.Id, user.Role, user.MemberId).Rows.Count == 1;
-
-        internal void ChangePassword(int id, string hash, string previous)
-        {
-            One("SELECT account_id FROM UserAccount WHERE account_id=@p0 AND enabled AND must_change AND password_hash=@p1 FOR UPDATE", id, previous);
-            Execute("UPDATE UserAccount SET password_hash=@p1,must_change=0 WHERE account_id=@p0", id, hash);
-        }
 
         internal int CreateAccount(string name, string hash, string role, bool enabled, int? member = null, string display = null) =>
             Execute(@"INSERT INTO UserAccount(login_email,display_name,password_hash,role,enabled,member_id,must_change)

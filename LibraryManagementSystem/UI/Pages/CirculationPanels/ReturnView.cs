@@ -1,6 +1,7 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Pages.CirculationPanels
@@ -10,14 +11,19 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         public ReturnView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(accessionBox, 6, Color.FromArgb(224, 204, 194));
-            RoundedCorners.Apply(memberIdBox, 6, Color.FromArgb(224, 204, 194));
+            RoundedCorners.ApplyInput(accessionBox);
+            RoundedCorners.ApplyInput(memberIdBox);
             RoundedCorners.Apply(resultBar, 6);
             RoundedCorners.Apply(payment, 6);
             RoundedCorners.Apply(next, 6);
             receiptPanel.Hide();
+            memberId.Enter += delegate {
+                if (directory == null) directory=Services.App.Member.Members();
+            };
             memberId.TextChanged += delegate { RefreshLoans(); };
             accession.TextChanged += delegate { RefreshLoans(); };
+            loans.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Fine",FillWeight=62});
+            Surface.ChevronColumn(loans);
             loans.CellClick += SelectLoan;
             next.Click += delegate { ResetReturn(); };
             payment.Click += delegate { PaymentRequested?.Invoke(this, EventArgs.Empty); };
@@ -38,6 +44,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
 
         internal void ResetReturn()
         {
+            directory=null;
             receiptPanel.Hide();
             identifiers.Visible = returnHeading.Visible = loans.Visible = true;
             accession.Clear();
@@ -48,12 +55,23 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
 
         private readonly Services.ICirculationService service = Services.App.Circulation;
 
+        private System.Collections.Generic.List<MemberDetails> directory;
+
         private void RefreshLoans()
         {
             loans.Rows.Clear();
             if (string.IsNullOrWhiteSpace(memberId.Text) && string.IsNullOrWhiteSpace(accession.Text)) return;
-            foreach (var loan in service.OpenLoans(memberId.Text.Trim(),accession.Text.Trim()))
-                loans.Rows[loans.Rows.Add(loan.Title,loan.Accession,loan.Due.ToString("yyyy-MM-dd"))].Tag = loan;
+            string query=memberId.Text.Trim();
+            if(directory!=null && query.Length>0 && !directory.Any(m=>string.Equals(m.MemberId,query,StringComparison.OrdinalIgnoreCase)))
+            {
+                var matches=directory.Where(m=>Surface.Matches(query,m.FullName,m.MemberId)).Take(2).ToList();
+                if(matches.Count!=1){returnHeading.Text=matches.Count==0?"No matching member":"Enter a more specific name or school ID";return;}
+                query=matches[0].MemberId;
+            }
+            var member=directory?.FirstOrDefault(m=>string.Equals(m.MemberId,query,StringComparison.OrdinalIgnoreCase));
+            returnHeading.Text=member?.DisplayName??"Current loans";
+            foreach (var loan in service.OpenLoans(query,accession.Text.Trim()))
+                loans.Rows[loans.Rows.Add(loan.Title,loan.Accession,loan.Due.ToString("dd MMM yyyy"),Surface.Money(loan.Fine))].Tag = loan;
             loans.ClearSelection();
         }
 

@@ -16,6 +16,12 @@ namespace LibraryManagementSystem
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if (Array.IndexOf(args, "--setup") >= 0)
+            {
+                using (var setup = new Services.DatabaseSetup())
+                    Environment.ExitCode = setup.ShowDialog() == DialogResult.OK ? 0 : 1;
+                return;
+            }
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (sender, e) => MessageBox.Show(
                 e.Exception is Models.LibraryException ? e.Exception.Message : "Unable to complete the operation. Refresh and try again.",

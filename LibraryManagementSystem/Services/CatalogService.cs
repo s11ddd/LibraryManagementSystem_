@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -12,9 +12,10 @@ namespace LibraryManagementSystem.Services
         void Verify(string accession, string shelf, string status);
     }
 
-    internal sealed class CatalogService : LibraryService, IInventoryService
+    // SRP - Manage titles and their physical copies.
+    internal sealed partial class CatalogService : LibraryService, IInventoryService
     {
-        internal CatalogService(IStore store, IAuthenticationService auth) : base(store, auth) { }
+        internal CatalogService(IStore store, IUserSession auth) : base(store, auth) { }
 
         internal List<CatalogTitle> Catalog() => Run((db, u) => db.Catalog(u.MemberId > 0), Access.Everyone);
 
@@ -57,7 +58,13 @@ namespace LibraryManagementSystem.Services
                     Require(db.LockTitle(t.Id).IsNull("archived_at"), "Restore this title first.");
                     Require(t.Circulation != "Reference" || !db.InUse(t.Id), "Resolve loans and reservations first.");
                 }
+#if UI_PREVIEW
+                // Save imported stock in the same transaction as its title.
+                int id = db.SaveTitle(t);
+                if (t.ImportedCopies > 0) db.AddPendingCopies(id, t.ImportedCopies);
+#else
                 db.SaveTitle(t);
+#endif
             }
             return true;
         });

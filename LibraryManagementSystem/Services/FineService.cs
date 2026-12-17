@@ -7,9 +7,10 @@ using LibraryManagementSystem.Data;
 
 namespace LibraryManagementSystem.Services
 {
-    internal sealed class FineService : LibraryService
+    // SRP - Validate payments and fine adjustments.
+    internal sealed partial class FineService : LibraryService
     {
-        internal FineService(IStore store, IAuthenticationService auth) : base(store, auth) { }
+        internal FineService(IStore store, IUserSession auth) : base(store, auth) { }
 
         internal List<FineCharge> Charges() => Run((db, u) => db.Charges(u.MemberId), Access.Everyone);
 

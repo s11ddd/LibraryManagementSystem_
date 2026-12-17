@@ -1,0 +1,351 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Library Management System · Study guide</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf6f0;color:#30212a;font:16px/1.55 "Segoe UI",sans-serif}main,header div,nav div{max-width:1040px;margin:auto;padding:0 5%}header{background:#621733;color:#fff9ee;padding:42px 0}h1,h2,h3{line-height:1.2}h1{font-size:clamp(30px,5vw,48px);margin:12px 0}h2{margin:40px 0 16px;font-size:28px;color:#701b39}h3{margin:0 0 10px}small{letter-spacing:2px;font-weight:bold}nav{background:white;border-bottom:1px solid #e2d6ce}nav div{display:flex;gap:16px;flex-wrap:wrap;padding-block:14px}a,b,summary{color:#751b3c;font-weight:650}article,details,pre,table{background:white;border:1px solid #e5d8d0;border-radius:12px;margin:12px 0}article,details,pre{padding:18px}summary{cursor:pointer}aside{background:#e5f2eb;color:#15543d;border-radius:8px;padding:12px 16px}code,pre,.route{font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#31202b;color:#fff7ee}.route{color:#76183a;font-weight:bold}.chain{display:flex;flex-wrap:wrap;gap:6px}.chain span{padding:10px;background:#721d3a;color:white;border-radius:7px;flex:1;min-width:126px;text-align:center}.chain small{display:block;font-size:10px}table{width:100%;border-spacing:0;overflow:hidden}td,th{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid #eee4dc;overflow-wrap:anywhere}th{background:#f3e8dd}td:first-child{width:35%;color:#751b3c;font-weight:600}input{width:100%;padding:12px;border:1px solid #98506a;border-radius:8px;font:inherit}main{padding-bottom:50px}section{margin-top:24px}section h3{overflow-wrap:anywhere}#count{display:block;margin:8px 0;color:#67515c}article p:last-child{margin-bottom:0}
+@media print{nav,input,#count{display:none}header{padding:0;color:black}main,header div{padding:0}body{font-size:10pt;background:white}article,tr,pre,details{break-inside:avoid}h2,h3{break-after:avoid}pre,.chain span{background:white;color:black}#files{break-before:page}table{overflow:visible}details>*{display:block}}
+</style><header id="top"><div><small>STUDY GUIDE &nbsp; / &nbsp; C# + MYSQL</small><h1>Library Management System</h1>Follow a book from catalog entry to checkout, return and payment.</div></header>
+<nav><div><a href="#map">Architecture</a><a href="#flows">13 workflows</a><a href="#db">Database</a><a href="#sql">Workbench</a><a href="#review">Oral review</a><a href="#files">File index</a></div></nav>
+<main><h2 id="map">01 &nbsp; How a click reaches MySQL</h2>
+<p>Start with a question you can demonstrate. When a librarian clicks <b>Check out</b>, how does the system know which physical copy left the library?</p>
+<div class="chain"><span><small>SCREEN</small>Borrowing cart</span><span><small>INPUT</small>ID + accessions</span><span><small>SERVICE</small>IssueCart</span><span><small>REPOSITORY</small>Issue</span><span><small>MYSQL</small>Loan</span></div>
+<p>The form sends the school ID and copy numbers. The service checks the rules. The repository finds the internal member and copy IDs, then inserts a loan. MySQL commits the transaction. The service returns loan objects for the screen to display. The next time the catalog loads, it can see that the copy has an open loan.</p>
+<article><h3>Where to begin in Visual Studio</h3>
+<ol><li><b>Program.cs → Main</b> launches the WinForms login screen. The sign-in fields use a WPF overlay. MainForm routes signed-in users to their workspaces.</li>
+<li><b>Services/LibraryService.cs → App</b> connects services to the session and storage. LibraryService.Run checks permission. Models such as Loan and MemberDetails carry values between methods.</li>
+<li><b>Preview/PreviewStore.cs → Run</b> uses MySqlHelper.ReadSnapshot. LoadForRequest locks member-type rows and loads a fresh working set, including catalog, activity and balances. Allocate runs before and after the requested action. SaveReservations writes queue changes.</li>
+<li><b>Data/MySqlHelper.cs → Run</b> opens the transaction, supplies the Repository and commits on success. If an exception escapes, the uncommitted transaction is disposed. A failed cart cannot leave half the books checked out.</li></ol>
+<aside>Desktop sign-in follows a shorter path. AuthenticationService uses MySqlHelper directly for the enabled account lookup. The app connects to MySQL from C# without a separate web API.</aside></article>
+<p><b>Why are so many files called Preview?</b> The project defines UI_PREVIEW for ordinary desktop builds. The in-memory store is selected by TEST_FIXTURES. Older Data files are included for LegacyDatabaseTests. A partial class spreads one class across files. For example, IssueCart belongs to CirculationService even though its file is DeskService.cs.</p>
+<h2 id="flows">02 &nbsp; Follow each workflow</h2><p>Use Ctrl+Shift+F in Visual Studio to find the methods in burgundy. Some labels below use the file name to help you locate a partial class.</p><article><h3>1. Sign in and choose a password</h3><div class="route">LoginForm.SignIn → AuthenticationService.Login → AccountSetup.Login → UserAccount</div><p>The sign-in screen sends the university email and password to the authentication service. It looks up an enabled account and verifies the password against its stored hash. A temporary account must choose a password. SavePassword calls ChangePassword, which updates the hash and clears must_change. The role determines which menu opens.</p><aside>A Faculty borrower uses the Library Member role. Faculty is a borrowing policy, not an employee permission.</aside></article>
+<article><h3>2. Register a member</h3><div class="route">Member.Register → MemberService.TrySaveMember → Accounts.MemberConflict → SaveMember + CreateAccount</div><p>The form builds MemberDetails. The service checks the university email, ID, name, member type and dates. For a new member it checks duplicates before generating a temporary password and checks again inside the save transaction. Member holds the profile. UserAccount holds the linked login. A conflict returns a warning to the form.</p><aside>An edit excludes the member’s own records from duplicate checks. Reusing another person’s ID or email should show a warning.</aside></article>
+<article><h3>3. Add or import a title</h3><div class="route">CatalogDialogs → SaveCatalogEntry or SaveTitles → SaveTitle → WriteTitle → AddPendingCopies</div><p>Manual entry and file import have separate entry points. ImportBooks calls CatalogImport.Read to preview CSV or XLSX rows before saving. The repository links a title to its category, publisher and contributors. Each new physical item gets its own accession number.</p><aside>One title with three copies produces one Title row and three BookCopy rows. The current manual new-title flow requires at least one copy.</aside></article>
+<article><h3>4. Verify, withdraw or archive</h3><div class="route">InventoryDesk.InspectStock → CatalogService.Verify → Repository.Verify → BookCopy + StockCheck</div><p>New copies start pending verification. Staff check the shelf and condition. The system updates the copy and records who verified it and when. Last verified comes from the stock check history. WithdrawCopies stores the withdrawal date and reason. Archive affects the title and checks for active use.</p><aside>A borrowed or reserved copy cannot be withdrawn. A copy can exist in inventory without being available to borrow.</aside></article>
+<article><h3>5. Check out a cart</h3><div class="route">BorrowingCart.CommitCart → DeskService.IssueCart → Eligible → Repository.Issue → Loan</div><p>The cart holds accessions until confirmation. For each copy the service checks membership dates, status, overdue loans, balance limit, loan limit and copy availability. It checks the displayed due date against the current policy. A loan stores the member, copy, issuing employee, initial due date, daily rate and cap.</p><aside>If a later copy fails validation, the transaction cannot commit the earlier loans. A cart is one unit of work.</aside></article>
+<article><h3>6. Renew a book</h3><div class="route">LoanSelection.CommitLoans → ProcessLoans → Recheck → Renew → Renewal</div><p>The service rereads the selection, checks eligibility and blocks overdue loans, exhausted renewals or a waiting reservation. The proposed date extends the current due date by the policy’s loan days. Renewal records the approval. LoanDetails returns the latest effective due date.</p><aside>The original checkout stays in Loan. A renewal adds history instead of replacing the initial date.</aside></article>
+<article><h3>7. Return a book</h3><div class="route">LoanSelection.CommitLoans → ProcessLoans → ReadLoan / Recheck → Receive → Loan + Charge</div><p>The service compares today with the effective due date. Receive records the return time and receiving employee. It creates an overdue charge when the assessed fine is positive. Reservation allocation then checks whether someone is waiting for the returned copy.</p><aside>The dashboard can show an overdue open loan before it becomes a posted charge. A returned copy may go straight to a reservation.</aside></article>
+<article><h3>8. Reserve and collect</h3><div class="route">MemberDesk.TitlePopup → CirculationService.Reserve → Reservation → Allocate → ReservationView</div><p>A member requests an eligible title when all copies are borrowed. The queue starts at the title level. When a copy becomes lendable, Allocate assigns it in queue order and sets a pickup deadline using pickup_days. Staff confirm collection through Checkout. A member may cancel an active request.</p><aside>Allocate runs around store operations. Expired holds are processed when the system runs that logic.</aside></article>
+<article><h3>9. Adjust a fine or take cash</h3><div class="route">FinePayments → FineTransactions → SettleCash → Payment + PaymentAllocation</div><p>The cashier looks up a member with unpaid charges. The service compares the reviewed charge IDs and balances with the current records. Cash must cover the full balance. One receipt can cover several charges. Each allocation identifies how much was paid toward one charge. A librarian can adjust the total with a reason recorded in Adjustment.</p><aside>The P- code identifies the receipt. Payment.amount is the amount applied. Cash received minus that amount is change.</aside></article>
+<article><h3>10. Review a member account</h3><div class="route">MemberDesk.ShowMemberTab → MyActivity → MemberActivity → history panels</div><p>The service uses the signed-in member’s identity to assemble loans, reservations, fines and receipts. The Fines tab separates charge history from payment history. Selecting a receipt shows its payment details.</p><aside>A charge explains what was owed. A payment explains what was collected.</aside></article>
+<article><h3>11. Manage access and rules</h3><div class="route">AdministrationDesk.SubmitEditor → SaveEmployee or SavePolicy → Accounts → UserAccount or MemberType</div><p>Employee accounts control sign-in and role. Policies control limits, loan days, renewals, reservations and fines. New loans use the policy associated with the borrower. Existing loans keep their stored initial due date, rate and cap.</p><aside>Changing Student loan days does not change a Faculty checkout.</aside></article>
+<article><h3>12. Read notifications</h3><div class="route">NotificationMenu → Notifications → MarkRead → NotificationRead</div><p>The system derives notices from library activity. Marking a notice as read saves the account ID and event key. The original loan or reservation stays intact.</p><aside>Two users can have different unread indicators for the same event.</aside></article>
+<article><h3>13. Explain dashboard and reports</h3><div class="route">Dashboard.RefreshData → Totals / Generate   •   ReportDesk.GenerateReport → ReadPreview → ReportReader</div><p>The dashboard requests totals and overdue rows. Reports uses 21 definitions from ReportCatalog. The reader builds rows for the chosen report. Generate opens the result dialog where Export CSV writes a file. Outstanding fines is a current balance report.</p><aside>Generating a report reads existing activity. It does not create new loans or payments.</aside></article><h2 id="db">03 &nbsp; Read the database like a story</h2>
+<p>A primary key identifies a row. A foreign key links it to a row in another table. A view presents a saved query. The following map covers all 18 tables in schema_v2.sql.</p>
+<table><tr><th>Tables</th><th>What connects them?</th></tr>
+<tr><td>MemberType · Member · UserAccount</td><td>One policy serves many members. A member can have a linked login. Employees can have accounts without borrower profiles. Search by card_number and join by member_id.</td></tr>
+<tr><td>Title · Category · Publisher</td><td>Each catalog entry has a category and may have a publisher. One category can describe many titles.</td></tr>
+<tr><td>Contributor · TitleCredit</td><td>TitleCredit links contributors to titles with a role and order. This supports multiple authors and multiple books per author.</td></tr>
+<tr><td>BookCopy · StockCheck</td><td>One title can have several accession numbers. Each copy can have a history of inspections.</td></tr>
+<tr><td>Loan · Renewal · Reservation</td><td>A loan links a member to one copy. Renewals extend that loan. A reservation starts with a title and can later point to an assigned copy.</td></tr>
+<tr><td>Charge · Adjustment</td><td>Charge stores the original amount. Each adjustment stores a signed change, reason and approver.</td></tr>
+<tr><td>Payment · PaymentAllocation</td><td>One receipt can settle several charges. Each allocation links a payment and a charge for the same member.</td></tr>
+<tr><td>NotificationRead</td><td>Links an account to a notification key so the read status survives sign-out.</td></tr></table>
+<article><h3>Two views to remember</h3><p><b>LoanDetails</b> combines loans with members, copies and titles. It returns the maximum renewed due date, or the initial due date when there are no renewals.</p><p><b>Balances</b> calculates each charge’s original amount plus signed adjustments minus allocated payments. It preserves the original assessment after settlement.</p></article>
+<article><h3>Worked example · ₱50 tendered for a ₱30 fine</h3>
+<p>Assume a student borrows a verified copy on 17 Dec 2026 under a three-day rule. The due date is 20 Dec. Returning it on 26 Dec makes it six days overdue. At ₱5 per day with a cap of at least ₱30, the system posts a ₱30 charge.</p>
+<p class="route">Fine = min(cap at checkout, max(0, days late) × daily rate at checkout)</p>
+<p>The cashier receives ₱50. Payment records ₱30 applied, ₱50 received and ₱20 change. PaymentAllocation links ₱30 to the charge. With no adjustments, Balances now shows ₱0.</p>
+<aside>For the same checkout date, a Faculty rule of 30 days gives 16 Jan 2027. Check the borrower’s member type before deciding the date is wrong. These are example settings.</aside></article>
+<h2 id="sql">04 &nbsp; Verify records in MySQL Workbench</h2>
+<p>These queries only read data. Run USE first. Match the same school ID, accession or receipt across the result grids. The examples show recent records, so an older record may fall outside the limit.</p>
+<pre>USE librarymanagementsystem;
+
+-- Registered member and linked account
+SELECT m.member_id, m.card_number, m.full_name, mt.type_name,
+       mt.loan_days, u.login_email, u.enabled
+FROM Member m JOIN MemberType mt USING (member_type_id)
+LEFT JOIN UserAccount u USING (member_id)
+ORDER BY m.member_id DESC LIMIT 20;
+
+-- Copies and last inspection
+SELECT t.title, b.accession_number, b.shelf, b.`condition`,
+       b.withdrawn_at, MAX(s.verified_at) AS last_verified
+FROM Title t JOIN BookCopy b USING (title_id)
+LEFT JOIN StockCheck s USING (copy_id)
+GROUP BY t.title, b.copy_id, b.accession_number, b.shelf,
+         b.`condition`, b.withdrawn_at
+ORDER BY b.copy_id DESC LIMIT 20;
+
+-- Effective due dates and returns
+SELECT loan_id, card_number, title, accession_number,
+       checked_out_at, initial_due_on, due_on, renewals, returned_at
+FROM LoanDetails ORDER BY loan_id DESC LIMIT 20;
+
+-- Posted fines, including settled ones
+SELECT charge_id, member_id, accession_number, amount, balance
+FROM Balances ORDER BY charge_id DESC LIMIT 20;
+
+-- One row per allocation. A receipt can appear more than once.
+SELECT p.receipt_number, p.cash_received, p.amount AS receipt_total,
+       p.change_amount, a.charge_id, a.amount AS applied_to_charge
+FROM Payment p JOIN PaymentAllocation a USING (payment_id)
+ORDER BY p.payment_id DESC, a.charge_id LIMIT 20;</pre>
+<h2 id="review">05 &nbsp; Practice for a three-person defense</h2>
+<article><h3>Speaker 1 · Account and membership</h3>Trace Program.Main to SignIn, then explain why a member needs both a profile and a login. Show the duplicate warning using an existing ID. Point to TrySaveMember and MemberConflict.</article>
+<article><h3>Speaker 2 · Catalog, inventory and circulation</h3>Find one title with multiple accession numbers. Explain how one copy can be borrowed while another remains available. Trace the due date from MemberType through IssueCart to LoanDetails.</article>
+<article><h3>Speaker 3 · Returns, fines and reports</h3>Use the ₱30 example. Follow the charge to the receipt and allocation, then show how the same payment appears in member history and Collected payments. Use existing records or a test database for the demonstration.</article>
+<p>Try answering each question before opening it.</p>
+<details><summary>Why check duplicates twice?</summary>The first check avoids unnecessary password hashing. The next check runs inside the save transaction in case another user registered the same credentials in the meantime.</details>
+<details><summary>Why is a copy marked Available in inventory but missing at checkout?</summary>Physical condition is only one check. The system also considers open loans, holds, archived titles and reference-only restrictions.</details>
+<details><summary>What happens if MySQL stops?</summary>Normal desktop requests need the database. The fixture store is reserved for tests. A previously displayed grid does not confirm a new save.</details>
+<details><summary>Where can we demonstrate SOLID?</summary>Single responsibility appears in CatalogImport’s parsing role. ReportCatalog separates report registration from the menu. IUserSession exposes a narrower interface than full authentication. LibraryService receives IStore and IUserSession through its constructor. To discuss substitution, explain how both stores must honor the same Run contract and how tests check their behavior. Interface use alone cannot prove full compliance.</details>
+<details><summary>How can we prove a save persisted?</summary>Record an accession or receipt, close and reopen the application, then look up the same identifier in Workbench. A confirmation dialog alone shows only what the screen reported.</details>
+<h2 id="files">06 &nbsp; File-by-file index</h2><p>Paths start in the application project unless marked as solution files or Tests. Search by file name, feature or method. Designer files define controls and layout. Companion .resx files hold form resources. Some panel classes belong to earlier screens. Use the workflow above to locate the active handler.</p>
+<input type="search" id="search" aria-label="Search files" placeholder="Try IssueCart, duplicate, receipt or MemberService"><output id="count"></output><section><h3>Solution files</h3><table><tr data-file="BACKEND_TEST_REPORT.md"><td>BACKEND_TEST_REPORT.md</td><td>Historical test results. These describe an earlier run.</td></tr>
+<tr data-file="LibraryManagementSystem.slnx"><td>LibraryManagementSystem.slnx</td><td>Groups the project for Visual Studio. Open this to study the solution.</td></tr>
+<tr data-file="PREVIEW.md"><td>PREVIEW.md</td><td>Earlier preview instructions. Check build flags before applying them.</td></tr>
+<tr data-file="README.md"><td>README.md</td><td>Project overview. Compare setup details with the current build settings.</td></tr>
+<tr data-file="REQUIREMENTS.md"><td>REQUIREMENTS.md</td><td>Feature requirements for comparison with the code.</td></tr>
+<tr data-file="TESTING.md"><td>TESTING.md</td><td>Testing instructions and coverage notes.</td></tr></table></section>
+<section><h3>Project root</h3><table><tr data-file="App.config"><td>App.config</td><td>Base configuration. Check the project’s AppConfig override before changing settings.</td></tr>
+<tr data-file="LibraryManagementSystem.csproj"><td>LibraryManagementSystem.csproj</td><td>Selects .NET Framework 4.7.2, references, source files and build flags. Search for UI_PREVIEW and LegacyDatabaseTests.</td></tr>
+<tr data-file="Program.cs"><td>Program.cs</td><td>Main starts LoginForm, or DatabaseSetup with --setup. It also installs the UI error handler.</td></tr></table></section>
+<section><h3>Data</h3><table><tr data-file="Data/AccountSetup.cs"><td>AccountSetup.cs</td><td>Runs the enabled-account lookup, first password update and initial account setup in MySQL.</td></tr>
+<tr data-file="Data/MySqlHelper.cs"><td>MySqlHelper.cs</td><td>Opens a connection and transaction. Repository.Command binds SQL parameters. Query reads rows and Execute runs changes.</td></tr></table></section>
+<section><h3>Data · legacy tests</h3><table><tr data-file="Data/CatalogData.cs"><td>CatalogData.cs</td><td>Earlier title, copy, archive and verification SQL.</td></tr>
+<tr data-file="Data/CirculationData.cs"><td>CirculationData.cs</td><td>Earlier borrower, loan, return, renewal and reservation SQL.</td></tr>
+<tr data-file="Data/FineData.cs"><td>FineData.cs</td><td>Earlier charge, payment and adjustment SQL.</td></tr>
+<tr data-file="Data/MemberData.cs"><td>MemberData.cs</td><td>Earlier member lookup, loan history and save SQL.</td></tr>
+<tr data-file="Data/ReportData.cs"><td>ReportData.cs</td><td>Earlier SQL for dashboard and report summaries.</td></tr>
+<tr data-file="Data/UserData.cs"><td>UserData.cs</td><td>Earlier user account and borrowing policy SQL.</td></tr></table></section>
+<section><h3>Database</h3><table><tr data-file="Database/schema_v2.sql"><td>schema_v2.sql</td><td>Defines the 18 tables, relationships and two views for a fresh v2 database.</td></tr>
+<tr data-file="Database/schema.sql"><td>schema.sql</td><td>Earlier schema for the older database path.</td></tr>
+<tr data-file="Database/seed_v2.sql"><td>seed_v2.sql</td><td>Provides starter data for v2. Keep separate from the schema and from live transactions.</td></tr>
+<tr data-file="Database/seed.sql"><td>seed.sql</td><td>Earlier example data paired with schema.sql.</td></tr>
+<tr data-file="Database/upgrade_pickup_days.sql"><td>upgrade_pickup_days.sql</td><td>Adds pickup policy support to an older database. Check the existing schema first.</td></tr></table></section>
+<section><h3>Models</h3><table><tr data-file="Models/CatalogTitle.cs"><td>CatalogTitle.cs</td><td>CatalogTitle describes a work. Its Copies list contains CatalogCopy objects with accession, shelf, status and verification date.</td></tr>
+<tr data-file="Models/FineCharge.cs"><td>FineCharge.cs</td><td>Carries a charge’s original amount, overdue days, daily rate, due date and remaining balance.</td></tr>
+<tr data-file="Models/Loan.cs"><td>Loan.cs</td><td>Carries the selected loan, due date, proposed renewal, restriction and calculated fine.</td></tr>
+<tr data-file="Models/MemberDetails.cs"><td>MemberDetails.cs</td><td>Carries member data, standing, balances and MemberLoan history. Id is internal. MemberId holds the school ID.</td></tr>
+<tr data-file="Models/User.cs"><td>User.cs</td><td>Carries signed-in identity, role and temporary-password status. Also defines LibraryException and DiagnosticLog.</td></tr></table></section>
+<section><h3>Preview</h3><table><tr data-file="Preview/Accounts.cs"><td>Accounts.cs</td><td>Repository methods for member conflicts, profile writes, employee accounts and policies. See Data/AccountSetup.cs for live login.</td></tr>
+<tr data-file="Preview/AdministrationDesk.cs"><td>AdministrationDesk.cs</td><td>Builds the account and rule editors, filters employees and calls SaveEmployee or SavePolicy.</td></tr>
+<tr data-file="Preview/BorrowingCart.cs"><td>BorrowingCart.cs</td><td>Looks up borrowers and stock, manages a temporary cart and sends selected accessions to IssueCart.</td></tr>
+<tr data-file="Preview/Catalog.cs"><td>Catalog.cs</td><td>Builds the catalog and copy state, checks active use and records verification or archiving.</td></tr>
+<tr data-file="Preview/CatalogChanges.cs"><td>CatalogChanges.cs</td><td>SaveCatalogEntry creates pending copies. WithdrawCopies requires a reason and rejects borrowed or held copies.</td></tr>
+<tr data-file="Preview/CatalogDesk.cs"><td>CatalogDesk.cs</td><td>Shows the title list, details and physical copies. RefreshBook reloads changes.</td></tr>
+<tr data-file="Preview/CatalogDialogs.cs"><td>CatalogDialogs.cs</td><td>Handles new and edited titles, managing copies, import preview and confirmation.</td></tr>
+<tr data-file="Preview/Circulation.cs"><td>Circulation.cs</td><td>Repository writes for Issue, Receive, Renew, Reserve, cash receipts, allocations and adjustments.</td></tr>
+<tr data-file="Preview/DeskLayout.cs"><td>DeskLayout.cs</td><td>Switches circulation tabs and routes actions to the cart, queue or loan selection.</td></tr>
+<tr data-file="Preview/DeskService.cs"><td>DeskService.cs</td><td>TermsFor reads a borrower’s policy. IssueCart and ProcessLoans validate and process a selection in one operation.</td></tr>
+<tr data-file="Preview/FinePayments.cs"><td>FinePayments.cs</td><td>Shows members with charges, calculates change and opens the payment or adjustment review.</td></tr>
+<tr data-file="Preview/FineTransactions.cs"><td>FineTransactions.cs</td><td>Rechecks reviewed balances, requires full cash payment, generates receipt codes and restricts adjustments to the librarian.</td></tr>
+<tr data-file="Preview/InventoryDesk.cs"><td>InventoryDesk.cs</td><td>Filters copies, displays inspection details and sends a shelf and condition to Verify.</td></tr>
+<tr data-file="Preview/LoanSelection.cs"><td>LoanSelection.cs</td><td>Shows open loans for a member and submits selected returns or renewals through ProcessLoans.</td></tr>
+<tr data-file="Preview/MemberActivity.cs"><td>MemberActivity.cs</td><td>Builds the signed-in member’s activity and handles reservation cancellation.</td></tr>
+<tr data-file="Preview/MemberDesk.cs"><td>MemberDesk.cs</td><td>Displays loans, history, reservations, fines, receipts and catalog results for members.</td></tr>
+<tr data-file="Preview/MySqlCatalog.cs"><td>MySqlCatalog.cs</td><td>WriteTitle saves title metadata and author links. InsertCopy writes one physical copy.</td></tr>
+<tr data-file="Preview/MySqlSnapshot.cs"><td>MySqlSnapshot.cs</td><td>LoadCatalog, LoadActivity and LoadLedger map MySQL rows and views into C# objects and in-memory tables.</td></tr>
+<tr data-file="Preview/NotificationMenu.cs"><td>NotificationMenu.cs</td><td>Renders the notification list, handles Mark all and routes users to related screens.</td></tr>
+<tr data-file="Preview/Notifications.cs"><td>Notifications.cs</td><td>Builds notices from library activity and saves which events an account has read.</td></tr>
+<tr data-file="Preview/Preview.config"><td>Preview.config</td><td>Configuration selected for the regular desktop build.</td></tr>
+<tr data-file="Preview/PreviewStore.cs"><td>PreviewStore.cs</td><td>Implements IStore. Loads a request snapshot, updates reservations around the operation and saves queue changes.</td></tr>
+<tr data-file="Preview/ReportCatalog.cs"><td>ReportCatalog.cs</td><td>Registers report names, sections, columns and the method that fills each report.</td></tr>
+<tr data-file="Preview/ReportData.cs"><td>ReportData.cs</td><td>Defines ReportRows and connects ReadPreview to the repository’s report source.</td></tr>
+<tr data-file="Preview/ReportDesk.cs"><td>ReportDesk.cs</td><td>Handles report filters, results, detail rows, the generated report dialog and CSV export.</td></tr>
+<tr data-file="Preview/ReportReader.cs"><td>ReportReader.cs</td><td>Builds report rows from the data source and applies date and grouping rules.</td></tr>
+<tr data-file="Preview/Reports.cs"><td>Reports.cs</td><td>Calculates summary data including totals, overdue loans and collection usage.</td></tr>
+<tr data-file="Preview/Reservations.cs"><td>Reservations.cs</td><td>Allocate assigns available copies and handles deadlines. SaveReservations persists changed queue entries.</td></tr>
+<tr data-file="Preview/ReservationView.cs"><td>ReservationView.cs</td><td>Shows the staff pickup queue and checks out a reserved copy after confirmation.</td></tr></table></section>
+<section><h3>Properties</h3><table><tr data-file="Properties/AssemblyInfo.cs"><td>AssemblyInfo.cs</td><td>Identifies the application assembly and version.</td></tr>
+<tr data-file="Properties/Resources.Designer.cs"><td>Resources.Designer.cs</td><td>Generated C# accessors for embedded resources.</td></tr>
+<tr data-file="Properties/Resources.resx"><td>Resources.resx</td><td>Embedded resources for Resources.</td></tr>
+<tr data-file="Properties/Settings.Designer.cs"><td>Settings.Designer.cs</td><td>Generated C# accessors for application settings.</td></tr>
+<tr data-file="Properties/Settings.settings"><td>Settings.settings</td><td>Defines settings used by the generated settings class.</td></tr></table></section>
+<section><h3>Services</h3><table><tr data-file="Services/AdministrationService.cs"><td>AdministrationService.cs</td><td>Exposes account and borrowing policy operations for administration.</td></tr>
+<tr data-file="Services/AuthenticationService.cs"><td>AuthenticationService.cs</td><td>Checks the university email and password, manages the current user and hashes passwords with salted PBKDF2-SHA256.</td></tr>
+<tr data-file="Services/CatalogImport.cs"><td>CatalogImport.cs</td><td>Read parses CSV or XLSX rows into catalog records for preview.</td></tr>
+<tr data-file="Services/CatalogService.cs"><td>CatalogService.cs</td><td>Validates titles and copies, saves imported titles and handles verification and archiving.</td></tr>
+<tr data-file="Services/CirculationService.cs"><td>CirculationService.cs</td><td>Eligible checks borrowing rules. ReadLoan computes fine and renewal terms. Recheck detects stale selections.</td></tr>
+<tr data-file="Services/FineService.cs"><td>FineService.cs</td><td>Loads charges and validates amounts. Follow FineTransactions.cs for the current full cash settlement.</td></tr>
+<tr data-file="Services/LibraryService.cs"><td>LibraryService.cs</td><td>App wires services together. Run checks session, required role and active account before allowing an operation.</td></tr>
+<tr data-file="Services/LocalDatabase.cs"><td>LocalDatabase.cs</td><td>LocalDatabase manages connection settings. DatabaseSetup handles the initial local configuration.</td></tr>
+<tr data-file="Services/MemberService.cs"><td>MemberService.cs</td><td>Loads profiles and history. TrySaveMember validates identity and dates, handles duplicate warnings and creates a login for a new member.</td></tr>
+<tr data-file="Services/ReportService.cs"><td>ReportService.cs</td><td>Provides Totals and Generate for summaries such as the dashboard’s overdue list.</td></tr></table></section>
+<section><h3>UI/Authentication</h3><table><tr data-file="UI/Authentication/LoginFieldsWindow.cs"><td>LoginFieldsWindow.cs</td><td>WPF overlay for email, password, visibility icons and sign-in feedback.</td></tr>
+<tr data-file="UI/Authentication/LoginForm.cs"><td>LoginForm.cs</td><td>Hosts the sign-in screen. SignIn calls App.Auth.Login and opens the appropriate workspace.</td></tr>
+<tr data-file="UI/Authentication/LoginForm.Designer.cs"><td>LoginForm.Designer.cs</td><td>Generated layout and control initialization for LoginForm.</td></tr>
+<tr data-file="UI/Authentication/LoginForm.Password.cs"><td>LoginForm.Password.cs</td><td>Configures first-login password fields and submits the replacement password.</td></tr>
+<tr data-file="UI/Authentication/LoginForm.resx"><td>LoginForm.resx</td><td>Embedded resources for LoginForm.</td></tr></table></section>
+<section><h3>UI</h3><table><tr data-file="UI/DialogBackdrop.cs"><td>DialogBackdrop.cs</td><td>Dims the parent window while showing a modal dialog.</td></tr>
+<tr data-file="UI/EditSnapshot.cs"><td>EditSnapshot.cs</td><td>Remembers field values and prompts before discarding changes.</td></tr>
+<tr data-file="UI/MainForm.cs"><td>MainForm.cs</td><td>Coordinates navigation, role menus, page refresh, notification links and sign-out.</td></tr>
+<tr data-file="UI/MainForm.Designer.cs"><td>MainForm.Designer.cs</td><td>Generated layout and control initialization for MainForm.</td></tr>
+<tr data-file="UI/MainForm.resx"><td>MainForm.resx</td><td>Embedded resources for MainForm.</td></tr>
+<tr data-file="UI/PrintOutput.cs"><td>PrintOutput.cs</td><td>Provides output helpers including CSV quoting and export. Report export calls Export.</td></tr>
+<tr data-file="UI/RoundedCorners.cs"><td>RoundedCorners.cs</td><td>Draws rounded outlines and input shapes.</td></tr>
+<tr data-file="UI/TableAppearance.cs"><td>TableAppearance.cs</td><td>Applies grid styling, header corners and label fitting.</td></tr>
+<tr data-file="UI/WorkspaceLayout.cs"><td>WorkspaceLayout.cs</td><td>Measures controls and adjusts page layouts during resize.</td></tr></table></section>
+<section><h3>UI/Dialogs</h3><table><tr data-file="UI/Dialogs/AddCopyDialog.cs"><td>AddCopyDialog.cs</td><td>Collects copy information.</td></tr>
+<tr data-file="UI/Dialogs/AddCopyDialog.Designer.cs"><td>AddCopyDialog.Designer.cs</td><td>Generated layout and control initialization for AddCopyDialog.</td></tr>
+<tr data-file="UI/Dialogs/AddUserAccountDialog.cs"><td>AddUserAccountDialog.cs</td><td>Account creation fields and close handling.</td></tr>
+<tr data-file="UI/Dialogs/AddUserAccountDialog.Designer.cs"><td>AddUserAccountDialog.Designer.cs</td><td>Generated layout and control initialization for AddUserAccountDialog.</td></tr>
+<tr data-file="UI/Dialogs/ArchiveTitleDialog.cs"><td>ArchiveTitleDialog.cs</td><td>Asks for archive confirmation.</td></tr>
+<tr data-file="UI/Dialogs/ArchiveTitleDialog.Designer.cs"><td>ArchiveTitleDialog.Designer.cs</td><td>Generated layout and control initialization for ArchiveTitleDialog.</td></tr>
+<tr data-file="UI/Dialogs/BorrowingSlip.cs"><td>BorrowingSlip.cs</td><td>Formats checked-out loans and due dates for a slip.</td></tr>
+<tr data-file="UI/Dialogs/BorrowingSlip.Designer.cs"><td>BorrowingSlip.Designer.cs</td><td>Generated layout and control initialization for BorrowingSlip.</td></tr>
+<tr data-file="UI/Dialogs/CirculationDialogShape.cs"><td>CirculationDialogShape.cs</td><td>Applies common circulation dialog styling.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmationDialog.cs"><td>ConfirmationDialog.cs</td><td>Ask requests a decision. Notice shows a message such as duplicate registration.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmationDialog.Designer.cs"><td>ConfirmationDialog.Designer.cs</td><td>Generated layout and control initialization for ConfirmationDialog.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmPayment.cs"><td>ConfirmPayment.cs</td><td>Displays payment information for review.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmPayment.Designer.cs"><td>ConfirmPayment.Designer.cs</td><td>Generated layout and control initialization for ConfirmPayment.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmReservation.cs"><td>ConfirmReservation.cs</td><td>Reservation confirmation controls.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmReservation.Designer.cs"><td>ConfirmReservation.Designer.cs</td><td>Generated layout and control initialization for ConfirmReservation.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmReservation.resx"><td>ConfirmReservation.resx</td><td>Embedded resources for ConfirmReservation.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmReturn.cs"><td>ConfirmReturn.cs</td><td>Displays a selected loan for return confirmation.</td></tr>
+<tr data-file="UI/Dialogs/ConfirmReturn.Designer.cs"><td>ConfirmReturn.Designer.cs</td><td>Generated layout and control initialization for ConfirmReturn.</td></tr>
+<tr data-file="UI/Dialogs/MemberLoginDialog.cs"><td>MemberLoginDialog.cs</td><td>Displays newly issued member credentials.</td></tr>
+<tr data-file="UI/Dialogs/MemberLoginDialog.Designer.cs"><td>MemberLoginDialog.Designer.cs</td><td>Generated layout and control initialization for MemberLoginDialog.</td></tr>
+<tr data-file="UI/Dialogs/PasswordVisibility.cs"><td>PasswordVisibility.cs</td><td>Attaches a show or hide password control.</td></tr>
+<tr data-file="UI/Dialogs/RestoreTitleDialog.cs"><td>RestoreTitleDialog.cs</td><td>Confirms restoration of an archived title.</td></tr>
+<tr data-file="UI/Dialogs/RestoreTitleDialog.Designer.cs"><td>RestoreTitleDialog.Designer.cs</td><td>Generated layout and control initialization for RestoreTitleDialog.</td></tr>
+<tr data-file="UI/Dialogs/WaiveFineDialog.cs"><td>WaiveFineDialog.cs</td><td>Displays a fine amount and previews a change.</td></tr>
+<tr data-file="UI/Dialogs/WaiveFineDialog.Designer.cs"><td>WaiveFineDialog.Designer.cs</td><td>Generated layout and control initialization for WaiveFineDialog.</td></tr></table></section>
+<section><h3>UI/Menus</h3><table><tr data-file="UI/Menus/LibrarianMenu.cs"><td>LibrarianMenu.cs</td><td>Selects the librarian’s main pages.</td></tr>
+<tr data-file="UI/Menus/LibrarianMenu.Designer.cs"><td>LibrarianMenu.Designer.cs</td><td>Generated layout and control initialization for LibrarianMenu.</td></tr>
+<tr data-file="UI/Menus/LibrarianMenu.resx"><td>LibrarianMenu.resx</td><td>Embedded resources for LibrarianMenu.</td></tr>
+<tr data-file="UI/Menus/MemberMenu.cs"><td>MemberMenu.cs</td><td>Switches between My account and the member catalog.</td></tr>
+<tr data-file="UI/Menus/MemberMenu.Designer.cs"><td>MemberMenu.Designer.cs</td><td>Generated layout and control initialization for MemberMenu.</td></tr>
+<tr data-file="UI/Menus/MemberMenu.resx"><td>MemberMenu.resx</td><td>Embedded resources for MemberMenu.</td></tr>
+<tr data-file="UI/Menus/Sidebar.cs"><td>Sidebar.cs</td><td>Configures sidebar appearance and icons shared by menus.</td></tr>
+<tr data-file="UI/Menus/StaffMenu.cs"><td>StaffMenu.cs</td><td>Selects staff sections.</td></tr>
+<tr data-file="UI/Menus/StaffMenu.Designer.cs"><td>StaffMenu.Designer.cs</td><td>Generated layout and control initialization for StaffMenu.</td></tr>
+<tr data-file="UI/Menus/StaffMenu.resx"><td>StaffMenu.resx</td><td>Embedded resources for StaffMenu.</td></tr></table></section>
+<section><h3>UI/Pages</h3><table><tr data-file="UI/Pages/Administration.cs"><td>Administration.cs</td><td>Hosts employee account and borrowing rule pages. Follow AdministrationDesk for the desktop editor.</td></tr>
+<tr data-file="UI/Pages/Administration.Designer.cs"><td>Administration.Designer.cs</td><td>Generated layout and control initialization for Administration.</td></tr>
+<tr data-file="UI/Pages/Administration.resx"><td>Administration.resx</td><td>Embedded resources for Administration.</td></tr>
+<tr data-file="UI/Pages/Catalog.cs"><td>Catalog.cs</td><td>Hosts title search and detail screens. Follow InitializeCatalogDesk for current interactions.</td></tr>
+<tr data-file="UI/Pages/Catalog.Designer.cs"><td>Catalog.Designer.cs</td><td>Generated layout and control initialization for Catalog.</td></tr>
+<tr data-file="UI/Pages/Catalog.resx"><td>Catalog.resx</td><td>Embedded resources for Catalog.</td></tr>
+<tr data-file="UI/Pages/Circulation.cs"><td>Circulation.cs</td><td>Opens the circulation workspace and can receive a selected member.</td></tr>
+<tr data-file="UI/Pages/Circulation.Designer.cs"><td>Circulation.Designer.cs</td><td>Generated layout and control initialization for Circulation.</td></tr>
+<tr data-file="UI/Pages/Circulation.resx"><td>Circulation.resx</td><td>Embedded resources for Circulation.</td></tr>
+<tr data-file="UI/Pages/Dashboard.cs"><td>Dashboard.cs</td><td>RefreshData reads totals and overdue loans into cards and a grid.</td></tr>
+<tr data-file="UI/Pages/Dashboard.Designer.cs"><td>Dashboard.Designer.cs</td><td>Generated layout and control initialization for Dashboard.</td></tr>
+<tr data-file="UI/Pages/Dashboard.resx"><td>Dashboard.resx</td><td>Embedded resources for Dashboard.</td></tr>
+<tr data-file="UI/Pages/Fines.cs"><td>Fines.cs</td><td>Opens the fines workspace for a search or a particular charge.</td></tr>
+<tr data-file="UI/Pages/Fines.Designer.cs"><td>Fines.Designer.cs</td><td>Generated layout and control initialization for Fines.</td></tr>
+<tr data-file="UI/Pages/Fines.resx"><td>Fines.resx</td><td>Embedded resources for Fines.</td></tr>
+<tr data-file="UI/Pages/Inventory.cs"><td>Inventory.cs</td><td>Hosts copy inspection and loads catalog stock.</td></tr>
+<tr data-file="UI/Pages/Inventory.Designer.cs"><td>Inventory.Designer.cs</td><td>Generated layout and control initialization for Inventory.</td></tr>
+<tr data-file="UI/Pages/Inventory.resx"><td>Inventory.resx</td><td>Embedded resources for Inventory.</td></tr>
+<tr data-file="UI/Pages/Member.cs"><td>Member.cs</td><td>Routes directory, registration and editing. Register and SaveChanges handle service warnings.</td></tr>
+<tr data-file="UI/Pages/Member.Designer.cs"><td>Member.Designer.cs</td><td>Generated layout and control initialization for Member.</td></tr>
+<tr data-file="UI/Pages/Member.resx"><td>Member.resx</td><td>Embedded resources for Member.</td></tr>
+<tr data-file="UI/Pages/MyAccount.cs"><td>MyAccount.cs</td><td>Hosts the signed-in member’s account and catalog screens.</td></tr>
+<tr data-file="UI/Pages/MyAccount.Designer.cs"><td>MyAccount.Designer.cs</td><td>Generated layout and control initialization for MyAccount.</td></tr>
+<tr data-file="UI/Pages/MyAccount.MemberCatalog.cs"><td>MyAccount.MemberCatalog.cs</td><td>Contains member catalog search and reservation handlers. Check UI_PREVIEW branches against MemberDesk.</td></tr>
+<tr data-file="UI/Pages/MyAccount.resx"><td>MyAccount.resx</td><td>Embedded resources for MyAccount.</td></tr>
+<tr data-file="UI/Pages/Reports.cs"><td>Reports.cs</td><td>Hosts the reports page and initializes the current report controls.</td></tr>
+<tr data-file="UI/Pages/Reports.Designer.cs"><td>Reports.Designer.cs</td><td>Generated layout and control initialization for Reports.</td></tr>
+<tr data-file="UI/Pages/Reports.resx"><td>Reports.resx</td><td>Embedded resources for Reports.</td></tr></table></section>
+<section><h3>UI/Pages/AdministrationPanels</h3><table><tr data-file="UI/Pages/AdministrationPanels/BorrowingRulesView.cs"><td>BorrowingRulesView.cs</td><td>Panel for member type policies.</td></tr>
+<tr data-file="UI/Pages/AdministrationPanels/BorrowingRulesView.Designer.cs"><td>BorrowingRulesView.Designer.cs</td><td>Generated layout and control initialization for BorrowingRulesView.</td></tr>
+<tr data-file="UI/Pages/AdministrationPanels/UserAccountsView.cs"><td>UserAccountsView.cs</td><td>Panel for employee accounts.</td></tr>
+<tr data-file="UI/Pages/AdministrationPanels/UserAccountsView.Designer.cs"><td>UserAccountsView.Designer.cs</td><td>Generated layout and control initialization for UserAccountsView.</td></tr></table></section>
+<section><h3>UI/Pages/CatalogPanels</h3><table><tr data-file="UI/Pages/CatalogPanels/ArchivedTitlesView.cs"><td>ArchivedTitlesView.cs</td><td>List of archived titles.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/ArchivedTitlesView.Designer.cs"><td>ArchivedTitlesView.Designer.cs</td><td>Generated layout and control initialization for ArchivedTitlesView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogButtonAppearance.cs"><td>CatalogButtonAppearance.cs</td><td>Styles disabled catalog buttons.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogFiltersView.cs"><td>CatalogFiltersView.cs</td><td>Catalog filter controls.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogFiltersView.Designer.cs"><td>CatalogFiltersView.Designer.cs</td><td>Generated layout and control initialization for CatalogFiltersView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogListView.cs"><td>CatalogListView.cs</td><td>Title results grid.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogListView.Designer.cs"><td>CatalogListView.Designer.cs</td><td>Generated layout and control initialization for CatalogListView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogSearchView.cs"><td>CatalogSearchView.cs</td><td>Catalog search controls.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CatalogSearchView.Designer.cs"><td>CatalogSearchView.Designer.cs</td><td>Generated layout and control initialization for CatalogSearchView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CopyAddedView.cs"><td>CopyAddedView.cs</td><td>Displays confirmation after adding a copy.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/CopyAddedView.Designer.cs"><td>CopyAddedView.Designer.cs</td><td>Generated layout and control initialization for CopyAddedView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/EditTitleView.cs"><td>EditTitleView.cs</td><td>Fields for modifying title information.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/EditTitleView.Designer.cs"><td>EditTitleView.Designer.cs</td><td>Generated layout and control initialization for EditTitleView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/ImportTitlesView.cs"><td>ImportTitlesView.cs</td><td>File selection and import preview controls.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/ImportTitlesView.Designer.cs"><td>ImportTitlesView.Designer.cs</td><td>Generated layout and control initialization for ImportTitlesView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/NewTitleView.cs"><td>NewTitleView.cs</td><td>Fields for creating a title.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/NewTitleView.Designer.cs"><td>NewTitleView.Designer.cs</td><td>Generated layout and control initialization for NewTitleView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/TitleArchivedView.cs"><td>TitleArchivedView.cs</td><td>Shows archive confirmation.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/TitleArchivedView.Designer.cs"><td>TitleArchivedView.Designer.cs</td><td>Generated layout and control initialization for TitleArchivedView.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/TitleDetailsView.cs"><td>TitleDetailsView.cs</td><td>Displays a title and its copies.</td></tr>
+<tr data-file="UI/Pages/CatalogPanels/TitleDetailsView.Designer.cs"><td>TitleDetailsView.Designer.cs</td><td>Generated layout and control initialization for TitleDetailsView.</td></tr></table></section>
+<section><h3>UI/Pages/CirculationPanels</h3><table><tr data-file="UI/Pages/CirculationPanels/CheckoutView.cs"><td>CheckoutView.cs</td><td>Shows borrower, checkout preview, blocking messages and receipt controls.</td></tr>
+<tr data-file="UI/Pages/CirculationPanels/CheckoutView.Designer.cs"><td>CheckoutView.Designer.cs</td><td>Generated layout and control initialization for CheckoutView.</td></tr>
+<tr data-file="UI/Pages/CirculationPanels/RenewView.cs"><td>RenewView.cs</td><td>Shows member loan selection and proposed renewal dates.</td></tr>
+<tr data-file="UI/Pages/CirculationPanels/RenewView.Designer.cs"><td>RenewView.Designer.cs</td><td>Generated layout and control initialization for RenewView.</td></tr>
+<tr data-file="UI/Pages/CirculationPanels/ReturnView.cs"><td>ReturnView.cs</td><td>Shows open loans, return date and calculated charge.</td></tr>
+<tr data-file="UI/Pages/CirculationPanels/ReturnView.Designer.cs"><td>ReturnView.Designer.cs</td><td>Generated layout and control initialization for ReturnView.</td></tr></table></section>
+<section><h3>UI/Pages/MemberCatalogPanels</h3><table><tr data-file="UI/Pages/MemberCatalogPanels/MemberReservationConfirmedView.cs"><td>MemberReservationConfirmedView.cs</td><td>Confirms a reservation to the member.</td></tr>
+<tr data-file="UI/Pages/MemberCatalogPanels/MemberReservationConfirmedView.Designer.cs"><td>MemberReservationConfirmedView.Designer.cs</td><td>Generated layout and control initialization for MemberReservationConfirmedView.</td></tr>
+<tr data-file="UI/Pages/MemberCatalogPanels/MemberReservationView.cs"><td>MemberReservationView.cs</td><td>Displays reservation review controls.</td></tr>
+<tr data-file="UI/Pages/MemberCatalogPanels/MemberReservationView.Designer.cs"><td>MemberReservationView.Designer.cs</td><td>Generated layout and control initialization for MemberReservationView.</td></tr>
+<tr data-file="UI/Pages/MemberCatalogPanels/MemberTitleDetailsView.cs"><td>MemberTitleDetailsView.cs</td><td>Shows book details in the member catalog.</td></tr>
+<tr data-file="UI/Pages/MemberCatalogPanels/MemberTitleDetailsView.Designer.cs"><td>MemberTitleDetailsView.Designer.cs</td><td>Generated layout and control initialization for MemberTitleDetailsView.</td></tr></table></section>
+<section><h3>UI/Pages/MemberPanels</h3><table><tr data-file="UI/Pages/MemberPanels/EditMemberView.cs"><td>EditMemberView.cs</td><td>Loads editable fields and copies validated changes into MemberDetails.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/EditMemberView.Designer.cs"><td>EditMemberView.Designer.cs</td><td>Generated layout and control initialization for EditMemberView.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberDirectoryView.cs"><td>MemberDirectoryView.cs</td><td>Displays and searches member records and opens a selected row.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberDirectoryView.Designer.cs"><td>MemberDirectoryView.Designer.cs</td><td>Generated layout and control initialization for MemberDirectoryView.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberRecordView.cs"><td>MemberRecordView.cs</td><td>Displays one member’s stored profile.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberRecordView.Designer.cs"><td>MemberRecordView.Designer.cs</td><td>Generated layout and control initialization for MemberRecordView.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberRegistrationView.cs"><td>MemberRegistrationView.cs</td><td>Collects registration fields and maps them to MemberDetails.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/MemberRegistrationView.Designer.cs"><td>MemberRegistrationView.Designer.cs</td><td>Generated layout and control initialization for MemberRegistrationView.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/OverdueAccountView.cs"><td>OverdueAccountView.cs</td><td>Displays an overdue member’s information.</td></tr>
+<tr data-file="UI/Pages/MemberPanels/OverdueAccountView.Designer.cs"><td>OverdueAccountView.Designer.cs</td><td>Generated layout and control initialization for OverdueAccountView.</td></tr></table></section>
+<section><h3>UI/Pages/MyAccountPanels</h3><table><tr data-file="UI/Pages/MyAccountPanels/BorrowingHistoryView.cs"><td>BorrowingHistoryView.cs</td><td>Member borrowing history panel.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/BorrowingHistoryView.Designer.cs"><td>BorrowingHistoryView.Designer.cs</td><td>Generated layout and control initialization for BorrowingHistoryView.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MemberCatalogSearchView.cs"><td>MemberCatalogSearchView.cs</td><td>Member catalog search panel.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MemberCatalogSearchView.Designer.cs"><td>MemberCatalogSearchView.Designer.cs</td><td>Generated layout and control initialization for MemberCatalogSearchView.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MemberFinesView.cs"><td>MemberFinesView.cs</td><td>Member fine history panel.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MemberFinesView.Designer.cs"><td>MemberFinesView.Designer.cs</td><td>Generated layout and control initialization for MemberFinesView.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MyReservationsView.cs"><td>MyReservationsView.cs</td><td>Member reservation list panel.</td></tr>
+<tr data-file="UI/Pages/MyAccountPanels/MyReservationsView.Designer.cs"><td>MyReservationsView.Designer.cs</td><td>Generated layout and control initialization for MyReservationsView.</td></tr></table></section>
+<section><h3>UI/Pages/ReportPanels</h3><table><tr data-file="UI/Pages/ReportPanels/CirculationReportView.cs"><td>CirculationReportView.cs</td><td>Circulation reporting panel.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/CirculationReportView.Designer.cs"><td>CirculationReportView.Designer.cs</td><td>Generated layout and control initialization for CirculationReportView.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/CollectionReportView.cs"><td>CollectionReportView.cs</td><td>Collection reporting panel.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/CollectionReportView.Designer.cs"><td>CollectionReportView.Designer.cs</td><td>Generated layout and control initialization for CollectionReportView.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/MemberReportView.cs"><td>MemberReportView.cs</td><td>Member reporting panel.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/MemberReportView.Designer.cs"><td>MemberReportView.Designer.cs</td><td>Generated layout and control initialization for MemberReportView.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/StatisticsReportView.cs"><td>StatisticsReportView.cs</td><td>Statistics reporting panel.</td></tr>
+<tr data-file="UI/Pages/ReportPanels/StatisticsReportView.Designer.cs"><td>StatisticsReportView.Designer.cs</td><td>Generated layout and control initialization for StatisticsReportView.</td></tr></table></section>
+<section><h3>UI/Workspace</h3><table><tr data-file="UI/Workspace/Choice.cs"><td>Choice.cs</td><td>Handles custom dropdown rendering, keyboard input and item selection.</td></tr>
+<tr data-file="UI/Workspace/MemberProfile.cs"><td>MemberProfile.cs</td><td>Builds member details, totals and the edit dialog.</td></tr>
+<tr data-file="UI/Workspace/NameFields.cs"><td>NameFields.cs</td><td>Combines name parts and validates required fields.</td></tr>
+<tr data-file="UI/Workspace/Notices.cs"><td>Notices.cs</td><td>Connects the notification button to reading notices.</td></tr>
+<tr data-file="UI/Workspace/Surface.cs"><td>Surface.cs</td><td>Provides reusable labels, buttons, tables, popups, formatting and layout helpers.</td></tr>
+<tr data-file="UI/Workspace/TitleDialog.cs"><td>TitleDialog.cs</td><td>Builds the catalog title editor and category picker.</td></tr></table></section>
+<section><h3>Tests</h3><table><tr data-file="Tests/AdminSmoke.cs"><td>AdminSmoke.cs</td><td>Exercises administration screens and rules.</td></tr>
+<tr data-file="Tests/CatalogSmoke.cs"><td>CatalogSmoke.cs</td><td>Exercises title and copy workflows.</td></tr>
+<tr data-file="Tests/Checks.cs"><td>Checks.cs</td><td>Checks core library operations and validation.</td></tr>
+<tr data-file="Tests/ConnectedSnapshot.cs"><td>ConnectedSnapshot.cs</td><td>Checks loading records through a connected database snapshot.</td></tr>
+<tr data-file="Tests/DeskSmoke.cs"><td>DeskSmoke.cs</td><td>Exercises circulation desk actions.</td></tr>
+<tr data-file="Tests/FineSmoke.cs"><td>FineSmoke.cs</td><td>Exercises the fines workspace.</td></tr>
+<tr data-file="Tests/InventorySmoke.cs"><td>InventorySmoke.cs</td><td>Exercises stock inspection.</td></tr>
+<tr data-file="Tests/MemberSmoke.cs"><td>MemberSmoke.cs</td><td>Exercises member account screens.</td></tr>
+<tr data-file="Tests/NoticeSmoke.cs"><td>NoticeSmoke.cs</td><td>Checks notification behavior.</td></tr>
+<tr data-file="Tests/PasswordSmoke.cs"><td>PasswordSmoke.cs</td><td>Checks password screen behavior.</td></tr>
+<tr data-file="Tests/PersistenceSmoke.cs"><td>PersistenceSmoke.cs</td><td>Checks database writes and reads across separate runs.</td></tr>
+<tr data-file="Tests/PreviewFixtures.cs"><td>PreviewFixtures.cs</td><td>Creates in-memory records for fixture tests.</td></tr>
+<tr data-file="Tests/PreviewSmoke.cs"><td>PreviewSmoke.cs</td><td>Checks workflows using preview data.</td></tr>
+<tr data-file="Tests/RegistrationSmoke.cs"><td>RegistrationSmoke.cs</td><td>Checks registration and duplicate warnings.</td></tr>
+<tr data-file="Tests/ReportContract.cs"><td>ReportContract.cs</td><td>Checks report definitions and expected output.</td></tr>
+<tr data-file="Tests/ReportsSmoke.cs"><td>ReportsSmoke.cs</td><td>Exercises report screens.</td></tr>
+<tr data-file="Tests/Run.ps1"><td>Run.ps1</td><td>Runs the project’s regression checks. Inspect the selected test configuration before running.</td></tr>
+<tr data-file="Tests/RunPersistence.ps1"><td>RunPersistence.ps1</td><td>Orchestrates persistence tests with a separate temporary MySQL instance.</td></tr>
+<tr data-file="Tests/Screens.cs"><td>Screens.cs</td><td>Launches role-specific forms for screen checks.</td></tr>
+<tr data-file="Tests/Screens.targets"><td>Screens.targets</td><td>MSBuild targets for the screen test harness.</td></tr>
+<tr data-file="Tests/UiLayoutSmoke.cs"><td>UiLayoutSmoke.cs</td><td>Checks UI layout behavior.</td></tr></table></section>
+<a href="#top">Back to top ↑</a></main>
+<script>
+const search=document.getElementById('search'),count=document.getElementById('count');
+function filterFiles(term){
+let total=0;
+for(const group of document.querySelectorAll('section')){
+let visible=0;
+for(const row of group.querySelectorAll('tr')){
+row.hidden=!(row.dataset.file+' '+row.textContent).toLowerCase().includes(term.trim().toLowerCase());
+if(!row.hidden)visible++;
+}
+group.hidden=!visible;
+total+=visible;
+}
+count.textContent=total+' of 238 files';
+}
+search.oninput=()=>filterFiles(search.value);
+search.oninput();
+let previous=[];
+window.onbeforeprint=()=>{filterFiles('');previous=[...document.querySelectorAll('details:not([open])')];previous.forEach(d=>d.open=true)};
+window.onafterprint=()=>{previous.forEach(d=>d.open=false);search.oninput()};
+</script></html>

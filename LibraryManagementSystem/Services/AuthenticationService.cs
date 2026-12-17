@@ -7,14 +7,21 @@ using LibraryManagementSystem.Data;
 
 namespace LibraryManagementSystem.Services
 {
-    internal interface IAuthenticationService
+    // ISP (Interface Segregation) - Services only need the signed-in user.
+    internal interface IUserSession
     {
+        // LSP (Liskov Substitution) - Every session returns null after sign-out.
         User Current { get; }
+    }
+
+    internal interface IAuthenticationService : IUserSession
+    {
         User Login(string email, string password);
         void ChangePassword(string password);
         void Logout();
     }
 
+    // SRP - Verify credentials and manage the sign-in session.
     internal sealed class AuthenticationService : IAuthenticationService
     {
         private readonly IStore store;
@@ -53,9 +60,26 @@ namespace LibraryManagementSystem.Services
             return difference == 0;
         }
 
+        internal const string EmailGuidance = "Use your @umindanao.edu.ph email address.";
+
+        internal static bool IsUniversityEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || email.Length > 254) return false;
+            const string domain = "@umindanao.edu.ph";
+            if (!email.EndsWith(domain, StringComparison.OrdinalIgnoreCase)) return false;
+            string local = email.Substring(0, email.Length - domain.Length);
+            if (local.Length == 0 || local.Length > 64 || local.Contains("..") ||
+                local[0] == '.' || local[local.Length - 1] == '.') return false;
+            try { return new System.Net.Mail.MailAddress(email).Address == email && !local.Contains("@"); }
+            catch (FormatException) { return false; }
+        }
+
         public User Login(string email, string password)
         {
             Logout();
+#if UI_PREVIEW && !TEST_FIXTURES
+            if (!IsUniversityEmail(email?.Trim())) return null;
+#endif
             var row = store.Run(db => db.Login(email.Trim()));
             if (row == null || !Verify(password, (string)row["password_hash"])) return null;
             previous = Convert.ToBoolean(row["must_change"]) ? (string)row["password_hash"] : null;

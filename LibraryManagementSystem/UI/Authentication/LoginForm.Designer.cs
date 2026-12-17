@@ -14,7 +14,6 @@
 
         private System.Windows.Forms.Label titleLabel;
         private System.Windows.Forms.Label signInLabel;
-        private System.Windows.Forms.Label subtitleLabel;
         private System.Windows.Forms.Label emailLabel;
         private System.Windows.Forms.Label passwordLabel;
         private System.Windows.Forms.PictureBox seal;
@@ -35,7 +34,6 @@
             this.submit = new System.Windows.Forms.Button();
             this.titleLabel = new System.Windows.Forms.Label();
             this.signInLabel = new System.Windows.Forms.Label();
-            this.subtitleLabel = new System.Windows.Forms.Label();
             this.emailLabel = new System.Windows.Forms.Label();
             this.passwordLabel = new System.Windows.Forms.Label();
             this.seal = new System.Windows.Forms.PictureBox();
@@ -46,7 +44,7 @@
             // 
             // email
             // 
-            this.email.AccessibleName = "Email or username";
+            this.email.AccessibleName = "UM email";
             this.email.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(122)))), ((int)(((byte)(122)))), ((int)(((byte)(122)))));
             this.email.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.email.Font = new System.Drawing.Font("Geist", 14F);
@@ -117,24 +115,13 @@
             this.signInLabel.BackColor = System.Drawing.Color.Transparent;
             this.signInLabel.Font = new System.Drawing.Font("Geist SemiBold", 18F);
             this.signInLabel.ForeColor = System.Drawing.Color.White;
-            this.signInLabel.Location = new System.Drawing.Point(440, 131);
+            this.signInLabel.Location = new System.Drawing.Point(440, 148);
             this.signInLabel.Name = "signInLabel";
             this.signInLabel.Size = new System.Drawing.Size(363, 37);
             this.signInLabel.TabIndex = 5;
             this.signInLabel.Text = "Sign in";
             this.signInLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // subtitleLabel
-            // 
-            this.subtitleLabel.BackColor = System.Drawing.Color.Transparent;
-            this.subtitleLabel.Font = new System.Drawing.Font("Geist", 14F);
-            this.subtitleLabel.ForeColor = System.Drawing.Color.White;
-            this.subtitleLabel.Location = new System.Drawing.Point(440, 166);
-            this.subtitleLabel.Name = "subtitleLabel";
-            this.subtitleLabel.Size = new System.Drawing.Size(363, 30);
-            this.subtitleLabel.TabIndex = 6;
-            this.subtitleLabel.Text = "to access your account";
-            this.subtitleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.signInLabel.Click += new System.EventHandler(this.signInLabel_Click);
             // 
             // emailLabel
             // 
@@ -145,7 +132,7 @@
             this.emailLabel.Name = "emailLabel";
             this.emailLabel.Size = new System.Drawing.Size(363, 30);
             this.emailLabel.TabIndex = 7;
-            this.emailLabel.Text = "Email or username";
+            this.emailLabel.Text = "UM email";
             this.emailLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.emailLabel.Click += new System.EventHandler(this.emailLabel_Click);
             // 
@@ -194,7 +181,6 @@
             this.Controls.Add(this.submit);
             this.Controls.Add(this.titleLabel);
             this.Controls.Add(this.signInLabel);
-            this.Controls.Add(this.subtitleLabel);
             this.Controls.Add(this.emailLabel);
             this.Controls.Add(this.passwordLabel);
             this.Controls.Add(this.seal);

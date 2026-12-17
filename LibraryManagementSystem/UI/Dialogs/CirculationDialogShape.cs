@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -8,6 +8,13 @@ namespace LibraryManagementSystem.UI.Dialogs
     {
         public static void Apply(Form dialog)
         {
+            foreach (Control item in dialog.Controls.Find("close",true))
+                if (item is Button button && button.Text=="×")
+                {
+                    button.Text="";
+                    button.AccessibleName="Close";
+                    button.Image=Surface.CloseImage;
+                }
             const int d = 22;
             int right = dialog.ClientSize.Width - d;
             int bottom = dialog.ClientSize.Height - d;

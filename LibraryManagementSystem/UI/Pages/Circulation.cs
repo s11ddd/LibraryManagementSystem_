@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -11,6 +11,13 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+#if UI_PREVIEW
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
+            {
+                InitializeDesk();
+                return;
+            }
+#endif
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             foreach (var button in new[] { checkout, returns, renew }) RoundedCorners.Apply(button, 6);
@@ -23,10 +30,16 @@ namespace LibraryManagementSystem.UI.Pages
             renew.Click += delegate { SelectMode(renew, renewView); };
         }
 
+#if UI_PREVIEW
+        internal bool HasChanges => DeskDirty;
+        internal void DiscardChanges() => ClearDesk();
+        internal FineCharge ReturnCharge => deskCharge;
+#else
         internal bool HasChanges => checkoutView.Visible && checkoutView.HasChanges;
         internal void DiscardChanges() => checkoutView.ResetCheckout();
 
         internal FineCharge ReturnCharge => returnView.ReturnCharge;
+#endif
         public event EventHandler PaymentRequested;
 
         private void SetWorkspace(string title, bool showTabs)
@@ -37,6 +50,13 @@ namespace LibraryManagementSystem.UI.Pages
 
         internal void OpenForMember(MemberCirculationAction action, MemberDetails member)
         {
+#if UI_PREVIEW
+            if (SwitchDesk(action==MemberCirculationAction.Return ? returns : checkout))
+            {
+                if (activeTab==checkout) borrowerId.Text=member.MemberId;
+                else loanSearch.Text=member.MemberId;
+            }
+#else
             if (action == MemberCirculationAction.Return)
             {
                 SelectMode(returns, returnView);
@@ -45,6 +65,7 @@ namespace LibraryManagementSystem.UI.Pages
             }
             SelectMode(checkout, checkoutView);
             checkoutView.SetMember(member, action == MemberCirculationAction.CheckEligibility);
+#endif
         }
 
         private void SelectMode(Button selected, UserControl view)
@@ -57,8 +78,8 @@ namespace LibraryManagementSystem.UI.Pages
             if (view == renewView) renewView.ResetRenewal();
             foreach (var button in new[] { checkout, returns, renew })
             {
-                button.BackColor = button == selected ? Color.FromArgb(112, 31, 56) : Color.FromArgb(247, 237, 228);
-                button.ForeColor = button == selected ? Color.FloralWhite : Color.FromArgb(112, 31, 56);
+                button.BackColor = button == selected ? Surface.Wine : Color.Transparent;
+                button.ForeColor = Surface.Cream;
             }
         }
 

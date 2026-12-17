@@ -10,7 +10,7 @@ namespace LibraryManagementSystem.UI.Pages.CirculationPanels
         public RenewView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(searchBox, 6, Color.FromArgb(224, 204, 194));
+            RoundedCorners.ApplyInput(searchBox);
             RoundedCorners.Apply(selectedMemberBox, 6, Color.FromArgb(224, 204, 194));
             RoundedCorners.Apply(changeMember, 6);
             RoundedCorners.Apply(back, 6);

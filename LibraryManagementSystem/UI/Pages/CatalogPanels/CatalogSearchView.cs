@@ -8,7 +8,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
         public CatalogSearchView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(TitleAuthorISBNOrAccessionBox, 6, Color.FromArgb(223, 206, 197));
+            RoundedCorners.ApplyInput(TitleAuthorISBNOrAccessionBox);
             RoundedCorners.Apply(CategoryBox, 6, Color.FromArgb(223, 206, 197));
             RoundedCorners.Apply(SearchButton, 7);
             RoundedCorners.Apply(ClearFiltersButton, 7);

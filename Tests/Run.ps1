@@ -20,7 +20,7 @@ try {
         $name = 'lms_test_' + [Guid]::NewGuid().ToString('N')
         $env:LIBRARY_MYSQL = $original.TrimEnd(';') + ';Database=' + $name
         $output = 'bin/Test' + $suite
-        & $MSBuild LibraryManagementSystem.csproj /nologo /v:minimal /p:UseSharedCompilation=false "/p:OutputPath=$output/" "/p:StartupObject=$suite" /p:OutputType=Exe "/p:CustomAfterMicrosoftCommonTargets=$PSScriptRoot/Screens.targets"
+        & $MSBuild LibraryManagementSystem.csproj /nologo /v:minimal /p:UseSharedCompilation=false /p:LegacyDatabaseTests=true "/p:OutputPath=$output/" "/p:StartupObject=$suite" /p:OutputType=Exe "/p:CustomAfterMicrosoftCommonTargets=$PSScriptRoot/Screens.targets"
         if ($LASTEXITCODE) { throw 'Test compilation failed.' }
         Write-Host "Using fresh test database $name"
         foreach ($file in 'schema','seed') {

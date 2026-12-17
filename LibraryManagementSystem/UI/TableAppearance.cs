@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -6,6 +6,23 @@ namespace LibraryManagementSystem.UI
 {
     internal static class TableAppearance
     {
+        internal static void FitLabels(Control container)
+        {
+            foreach (Control child in container.Controls)
+            {
+                if (child is Label label && !label.AutoSize && label.Dock==DockStyle.None &&
+                    (label.Anchor & AnchorStyles.Right)==0 && (label.Name.EndsWith("Label") ||
+                     label.Name.EndsWith("Value") || label.Name=="eligibility" || label.Name=="overdueTitle"))
+                {
+                    int preferredWidth=label.Width;
+                    void Fit() => label.Width=System.Math.Max(1,System.Math.Min(preferredWidth,container.ClientSize.Width-label.Left-3));
+                    container.SizeChanged+=(s,e)=>Fit();
+                    Fit();
+                }
+                if (child.HasChildren && !(child is DataGridView)) FitLabels(child);
+            }
+        }
+
         internal static void ApplyToChildren(Control container)
         {
             foreach (Control child in container.Controls)
@@ -20,7 +37,34 @@ namespace LibraryManagementSystem.UI
             table.BorderStyle = BorderStyle.None;
             table.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             table.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            table.ScrollBars = ScrollBars.Vertical;
+            table.ScrollBars = ScrollBars.Both;
+            table.EnableHeadersVisualStyles = false;
+            table.ColumnHeadersDefaultCellStyle.SelectionBackColor = Surface.Sand;
+            table.ColumnHeadersDefaultCellStyle.SelectionForeColor = Surface.Ink;
+            table.ColumnHeadersDefaultCellStyle.Padding = new Padding(7,8,4,8);
+            table.DefaultCellStyle.Padding = new Padding(7,7,4,7);
+            table.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            table.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            table.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            table.RowTemplate.MinimumHeight = 40;
+            table.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            foreach (DataGridViewColumn column in table.Columns)
+                if (!(column is DataGridViewImageColumn))
+                {
+                    column.MinimumWidth = column.HeaderText.StartsWith("Accession") ? 115 : 80;
+                    if (column.HeaderText == "Title") column.FillWeight = 155;
+                }
+            table.CellFormatting += (s,e) =>
+            {
+                if (e.ColumnIndex < 0 || e.RowIndex < 0) return;
+                string header = table.Columns[e.ColumnIndex].HeaderText;
+                if (!header.StartsWith("Status") && header != "Availability" && header != "Available") return;
+                string value = System.Convert.ToString(e.Value);
+                if (value == "Available" || value.EndsWith(" available") || value == "Active" || value == "Paid" || value == "Returned")
+                    e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = Surface.Green;
+                if (value == "Overdue" || value == "Missing" || value == "Damaged" || value == "All on loan" || value == "0")
+                    e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = Surface.Wine;
+            };
             if (!dividersOnly)
             {
                 table.GridColor = Color.FromArgb(223, 206, 197);

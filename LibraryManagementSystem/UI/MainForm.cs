@@ -1,4 +1,4 @@
-using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -88,6 +88,20 @@ namespace LibraryManagementSystem.UI
             }
         }
 
+#if UI_PREVIEW
+        internal void OpenNotice(NoticeTarget target)
+        {
+            if(memberAccount!=null) { memberAccount.OpenNotice(target); return; }
+            switch(target)
+            {
+                case NoticeTarget.Inventory: OpenInventory(); break;
+                case NoticeTarget.Members: OpenMembers(); break;
+                case NoticeTarget.Reservations:
+                    if(ShowPage(circulation))circulation.OpenReservations();
+                    break;
+            }
+        }
+#endif
         private void OpenMembers() { if (ShowPage(members)) members.ShowDirectory(); }
         private void OpenCatalog() { if (ShowPage(catalog)) catalog.Reload(); }
         private void OpenInventory() { if (ShowPage(inventory)) inventory.SetTitles(Services.App.Catalog.Catalog()); }
@@ -96,6 +110,16 @@ namespace LibraryManagementSystem.UI
         public MainForm()
         {
             InitializeComponent();
+            if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+            {
+                // Keep the normal, resizable window within the desktop work area.
+                var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+                var preferred = SizeFromClientSize(new Size(1575, 904));
+                int width = Math.Max(Width, (int)Math.Round(area.Width * .83));
+                int height = Math.Max(Height, (int)Math.Round(area.Height * .90));
+                Size = new Size(Math.Min(preferred.Width, Math.Min(width, area.Width)),
+                                Math.Min(preferred.Height, Math.Min(height, area.Height)));
+            }
             menu.DashboardRequested += delegate { dashboard.RefreshData(); ShowPage(dashboard); };
             menu.CirculationRequested += delegate { ShowPage(circulation); };
             dashboard.CirculationRequested += delegate { ShowPage(circulation); };
@@ -105,6 +129,13 @@ namespace LibraryManagementSystem.UI
             menu.FinesRequested += delegate { OpenFines(); };
             circulation.PaymentRequested += delegate { if (ShowPage(fines)) fines.OpenCharge(circulation.ReturnCharge); };
             menu.InventoryRequested += delegate { OpenInventory(); };
+#if UI_PREVIEW
+            catalog.InventoryRequested += title => {
+                if (!ShowPage(inventory)) return;
+                inventory.SetTitles(Services.App.Catalog.Catalog());
+                inventory.FindTitle(title);
+            };
+#endif
             menu.CatalogRequested += delegate { OpenCatalog(); };
             menu.MembersRequested += delegate { OpenMembers(); };
             members.CirculationRequested += delegate(Pages.MemberCirculationAction action, MemberDetails member)

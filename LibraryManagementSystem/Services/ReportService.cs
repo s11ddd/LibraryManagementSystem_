@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -37,9 +37,10 @@ namespace LibraryManagementSystem.Services
         internal override DataTable Read(Repository db, DateTime start, DateTime end, string type) => db.Usage(start, end);
     }
 
-    internal sealed class ReportService : LibraryService, IReportService
+    // SRP - Authorize and run report requests.
+    internal sealed partial class ReportService : LibraryService, IReportService
     {
-        internal ReportService(IStore store, IAuthenticationService auth) : base(store, auth) { }
+        internal ReportService(IStore store, IUserSession auth) : base(store, auth) { }
 
         private static readonly Dictionary<string, Report> Reports = new Dictionary<string, Report> {
             {"Overdue loans",new OverdueReport()}, {"Active members",new MemberReport()},

@@ -9,6 +9,10 @@ namespace LibraryManagementSystem.UI.Menus
     {
         internal static void Configure(UserControl menu, Button signOut)
         {
+            // The design host loads the controls before runtime navigation resources.
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                return;
+
             signOut.Click += delegate
             {
                 var owner = menu.FindForm();

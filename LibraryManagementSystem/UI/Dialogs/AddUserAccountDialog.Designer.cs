@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace LibraryManagementSystem.UI.Dialogs
@@ -23,7 +23,7 @@ namespace LibraryManagementSystem.UI.Dialogs
             this.RoleCell = new Panel();
             this.RoleLabel = new Label();
             this.RoleBox = new Panel();
-            this.RoleField = new ComboBox();
+            this.RoleField = new Choice();
             this.fields306 = new TableLayoutPanel();
             this.StatusCell = new Panel();
             this.StatusLabel = new Label();

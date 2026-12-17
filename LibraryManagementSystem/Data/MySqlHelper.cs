@@ -6,20 +6,25 @@ using LibraryManagementSystem.Models;
 using MySql.Data.MySqlClient;
 namespace LibraryManagementSystem.Data
 {
+#if !UI_PREVIEW
     internal interface IStore
     {
         T Run<T>(Func<Repository, T> action);
     }
 
+#endif
     internal sealed class MySqlHelper : IStore
     {
-        public T Run<T>(Func<Repository, T> action)
+        public T Run<T>(Func<Repository, T> action) => Run(action, IsolationLevel.ReadCommitted);
+        internal T ReadSnapshot<T>(Func<Repository, T> action) => Run(action, IsolationLevel.RepeatableRead);
+
+        private T Run<T>(Func<Repository, T> action, IsolationLevel isolation)
         {
             var settings = Environment.GetEnvironmentVariable("LIBRARY_MYSQL");
             if (string.IsNullOrWhiteSpace(settings))
                 settings = System.Configuration.ConfigurationManager.ConnectionStrings["LibraryDatabase"]?.ConnectionString;
             if (string.IsNullOrWhiteSpace(settings))
-                throw new LibraryException("Add the LibraryDatabase connection string to App.config or set LIBRARY_MYSQL.");
+                settings = Services.LocalDatabase.Settings();
             try
             {
                 using (var connection = new MySqlConnection(settings))
@@ -27,7 +32,7 @@ namespace LibraryManagementSystem.Data
                     connection.Open();
                     using (var setup = new MySqlCommand("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci", connection))
                         setup.ExecuteNonQuery();
-                    using (var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted))
+                    using (var transaction = connection.BeginTransaction(isolation))
                     {
                         var result = action(new Repository(connection, transaction));
                         transaction.Commit();

@@ -51,7 +51,7 @@ namespace LibraryManagementSystem.UI.Authentication
             {
                 address.Visibility = Visibility.Collapsed;
                 AddField(email, firstSecret, address);
-                var firstEye = AddEye(firstSecret, address, "new password");
+                var firstEye = AddEye(firstSecret, address, "new password", true);
                 Canvas.SetLeft(firstEye, reveal.Left);
                 Canvas.SetTop(firstEye, email.Top + (email.Height - reveal.Height) / 2);
                 firstEye.Width = reveal.Width;
@@ -62,7 +62,7 @@ namespace LibraryManagementSystem.UI.Authentication
             }
             else AddField(email, address);
             AddField(password, secret, plain);
-            eye = AddEye(secret, plain, firstSignIn ? "confirmation password" : "password");
+            eye = AddEye(secret, plain, firstSignIn ? "confirmation password" : "password", firstSignIn);
             Place(eye, reveal);
             var action = new Button { Content = submit.Text, Template = FlatTemplate(10),
                 Background = new SolidColorBrush(Color.FromRgb(submit.BackColor.R,submit.BackColor.G,submit.BackColor.B)),
@@ -74,6 +74,8 @@ namespace LibraryManagementSystem.UI.Authentication
             Canvas.SetLeft(feedback, submit.Left);
             Canvas.SetTop(feedback, submit.Bottom + 6);
             feedback.Width = submit.Width;
+            feedback.TextWrapping = TextWrapping.Wrap;
+            feedback.TextAlignment = TextAlignment.Center;
             canvas.Children.Add(feedback);
             address.TextChanged += delegate { feedback.Text = ""; };
             secret.PasswordChanged += delegate { feedback.Text = ""; };
@@ -84,9 +86,9 @@ namespace LibraryManagementSystem.UI.Authentication
             System.Windows.Forms.Integration.ElementHost.EnableModelessKeyboardInterop(this);
         }
 
-        private static Button AddEye(PasswordBox masked, TextBox visible, string name)
+        private static Button AddEye(PasswordBox masked, TextBox visible, string name, bool showAction = false)
         {
-            var toggle = new Button { Content = Eye("hide"), Template = FlatTemplate(),
+            var toggle = new Button { Content = Eye(showAction ? "open" : "hide"), Template = FlatTemplate(),
                 Background = InputSurface, Cursor = Cursors.Hand, Padding = new Thickness(0) };
             System.Windows.Automation.AutomationProperties.SetName(toggle, "Show " + name);
             toggle.Click += delegate
@@ -96,13 +98,15 @@ namespace LibraryManagementSystem.UI.Authentication
                 else masked.Password = visible.Text;
                 visible.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
                 masked.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-                toggle.Content = Eye(show ? "open" : "hide");
+                toggle.Content = Eye(show != showAction ? "open" : "hide");
+                if (show) { visible.Focus(); visible.CaretIndex = visible.Text.Length; }
+                else { visible.Clear(); masked.Focus(); }
                 System.Windows.Automation.AutomationProperties.SetName(toggle, (show ? "Hide " : "Show ") + name);
             };
             return toggle;
         }
 
-        internal void ShowSignInError(string message = "Check your username and password, then try again.")
+        internal void ShowSignInError(string message = "Check your email and password, then try again.")
         {
             feedback.Text = message;
         }

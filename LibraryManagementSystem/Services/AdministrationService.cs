@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -7,9 +7,10 @@ using LibraryManagementSystem.Data;
 
 namespace LibraryManagementSystem.Services
 {
-    internal sealed class AdministrationService : LibraryService
+    // SRP - Manage staff accounts and borrowing rules.
+    internal sealed partial class AdministrationService : LibraryService
     {
-        internal AdministrationService(IStore store, IAuthenticationService auth) : base(store, auth) { }
+        internal AdministrationService(IStore store, IUserSession auth) : base(store, auth) { }
 
         internal DataTable Accounts() => Run((db, u) => db.Accounts(), Access.Admin);
         internal DataTable Policy(string type) => Run((db, u) => db.Policy(type), Access.Admin);
@@ -24,7 +25,15 @@ namespace LibraryManagementSystem.Services
                 !decimal.TryParse(v[6], out decimal limit) || limit < 0 ||
                 !new[] { "yes", "no" }.Contains(v[5].ToLowerInvariant()))
                 throw new LibraryException("Check borrowing limits and enter Yes or No for reservation privilege.");
+#if UI_PREVIEW
+            int pickup=1;
+            if(v.Length>7 && (!int.TryParse(v[7],out pickup) || pickup<1 || pickup>3650))
+                throw new LibraryException("Enter a pickup period of 1 to 3650 days.");
+            Run((db,u)=>db.SavePolicy(type,max,days,renew,rate,cap,v[5].ToLowerInvariant()=="yes",limit,
+                v.Length>7 ? (int?)pickup : null),Access.Admin);
+#else
             Run((db, u) => db.SavePolicy(type, max, days, renew, rate, cap, v[5].ToLowerInvariant() == "yes", limit), Access.Admin);
+#endif
         }
 
         internal void SaveAccount(int id, string name, string role, string status, string password = null)

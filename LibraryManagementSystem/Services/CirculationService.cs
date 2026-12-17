@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -15,15 +15,17 @@ namespace LibraryManagementSystem.Services
         void Renew(Loan selected);
     }
 
+    // ISP - Reservation clients need no checkout operations.
     internal interface IReservationService
     {
         DataTable Reservations();
         void Reserve(int title);
     }
 
-    internal sealed class CirculationService : LibraryService, ICirculationService, IReservationService
+    // SRP - Enforce borrowing, return and renewal rules.
+    internal sealed partial class CirculationService : LibraryService, ICirculationService, IReservationService
     {
-        internal CirculationService(IStore store, IAuthenticationService auth) : base(store, auth) { }
+        internal CirculationService(IStore store, IUserSession auth) : base(store, auth) { }
 
         private static void Eligible(DataRow m, bool checkout)
         {
@@ -35,14 +37,24 @@ namespace LibraryManagementSystem.Services
             if (checkout) Require(Convert.ToInt32(m["borrowed"]) < (int)m["max_loans"], "Borrowing limit reached.");
         }
 
+#if UI_PREVIEW
+        internal DataTable ReservationQueue() => Run((db,u) => db.Queue());
+        public Loan Checkout(string card, string accession, bool confirm) => Checkout(card,accession,confirm,null);
+        internal Loan Checkout(string card, string accession, bool confirm, int? reservationId) => Run((db,u) =>
+#else
         public Loan Checkout(string card, string accession, bool confirm) => Run((db, u) =>
+#endif
         {
             var m = db.Borrower(card);
             Eligible(m, true);
             var c = db.Copy(accession);
             Require(c.IsNull("archived_at") && !Convert.ToBoolean(c["reference_only"]) &&
                 c.IsNull("loan_id") && (string)c["condition"] == "Available", "This copy is unavailable.");
+#if UI_PREVIEW
+            var hold = db.Pickup((int)c["copy_id"],reservationId);
+#else
             var hold = db.FirstReservation((int)c["title_id"]);
+#endif
             Require(hold == null || (int)hold["member_id"] == (int)m["member_id"], "Reserved for another member.");
             var today = (DateTime)m["today"];
             var loan = new Loan
@@ -52,7 +64,8 @@ namespace LibraryManagementSystem.Services
                 Title = (string)c["title"],
                 Shelf = (string)c["shelf"],
                 Today = today,
-                Due = today.AddDays((int)m["loan_days"])
+                Due = today.AddDays((int)m["loan_days"]),
+                Proposed = today.AddDays(2 * (int)m["loan_days"])
             };
             if (confirm) loan.Id = db.Issue(m, c, loan.Due, u.Id, hold);
             return loan;
@@ -86,7 +99,9 @@ namespace LibraryManagementSystem.Services
         {
             var copy = db.Copy(selected.Accession);
             Require(!copy.IsNull("loan_id") && (int)copy["loan_id"] == selected.Id, "Loan changed. Refresh the list.");
-            var loan = ReadLoan(db.OpenLoans(selected.Card, selected.Accession).Rows[0]);
+            var matches = db.OpenLoans(selected.Card, selected.Accession);
+            Require(matches.Rows.Count == 1, "Loan changed. Refresh the list.");
+            var loan = ReadLoan(matches.Rows[0]);
             Require(selected.Due == loan.Due && selected.Fine == loan.Fine && selected.Proposed == loan.Proposed, "Terms changed. Refresh the list.");
             return loan;
         }

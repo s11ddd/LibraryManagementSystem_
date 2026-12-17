@@ -9,8 +9,16 @@ namespace LibraryManagementSystem.Services
 {
     internal static class App
     {
+#if UI_PREVIEW
+        private static readonly IStore Store = new PreviewStore();
+#else
         private static readonly IStore Store = new MySqlHelper();
+#endif
+#if UI_PREVIEW && !TEST_FIXTURES
+        internal static readonly IAuthenticationService Auth = new AuthenticationService(new MySqlHelper());
+#else
         internal static readonly IAuthenticationService Auth = new AuthenticationService(Store);
+#endif
         internal static readonly AdministrationService Administration = new AdministrationService(Store, Auth);
         internal static readonly CatalogService Catalog = new CatalogService(Store, Auth);
         internal static readonly CirculationService Circulation = new CirculationService(Store, Auth);
@@ -22,14 +30,17 @@ namespace LibraryManagementSystem.Services
     internal abstract class LibraryService
     {
         private readonly IStore store;
-        private readonly IAuthenticationService auth;
-        internal LibraryService(IStore store, IAuthenticationService auth)
+        private readonly IUserSession auth;
+
+        // DIP (Dependency Inversion) - Receive storage and session interfaces.
+        internal LibraryService(IStore store, IUserSession auth)
         {
             this.store = store;
             this.auth = auth;
         }
 
         protected enum Access { Employee, Admin, Member, Everyone }
+        // Check role and account status before running a transaction.
         protected T Run<T>(Func<Repository, User, T> action, Access access = Access.Employee)
         {
             var user = auth.Current;

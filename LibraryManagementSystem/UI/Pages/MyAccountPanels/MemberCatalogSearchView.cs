@@ -8,7 +8,7 @@ namespace LibraryManagementSystem.UI.Pages.MyAccountPanels
         public MemberCatalogSearchView()
         {
             InitializeComponent();
-            RoundedCorners.Apply(queryBox, 6, Color.FromArgb(223, 206, 197));
+            RoundedCorners.ApplyInput(queryBox);
             RoundedCorners.Apply(subjectBox, 6, Color.FromArgb(223, 206, 197));
         }
     }

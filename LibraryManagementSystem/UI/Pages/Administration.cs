@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -21,6 +21,9 @@ namespace LibraryManagementSystem.UI.Pages
         internal bool HasChanges => accounts.Visible ? AccountChanged : RulesChanged;
         internal void DiscardChanges()
         {
+#if UI_PREVIEW
+            if (adminCard != null) return;
+#endif
             LoadSelection();
             RestoreRules();
         }
@@ -29,6 +32,16 @@ namespace LibraryManagementSystem.UI.Pages
         {
             DoubleBuffered = true;
             InitializeComponent();
+#if UI_PREVIEW
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
+            {
+                InitializeAdministrationDesk();
+                return;
+            }
+#endif
+            Surface.SelectField(rules.privilegeField,"Yes","No");
+            var memberType=Surface.SelectField(rules.memberTypeField,"Student","Faculty");
+            rules.fineLimitField.Parent.Parent.Visible=false;
             WorkspaceLayout.Attach(this, workspace);
             RoundedCorners.Apply(workspace, 12);
             policyFields = new[] { rules.maximumBooksField, rules.loanDaysField, rules.renewalsField, rules.dailyRateField, rules.maximumFineField, rules.privilegeField, rules.fineLimitField };
@@ -43,7 +56,7 @@ namespace LibraryManagementSystem.UI.Pages
                 LoadSelection();
                 OpenRules();
             };
-            rules.memberTypeField.Leave += delegate {
+            memberType.SelectionChangeCommitted += delegate {
                 if (string.Equals(currentType, rules.memberTypeField.Text.Trim(), StringComparison.OrdinalIgnoreCase)) return;
                 if (RulesChanged && !ConfirmDiscardRules()) rules.memberTypeField.Text = currentType;
                 else RestoreRules();
@@ -57,12 +70,15 @@ namespace LibraryManagementSystem.UI.Pages
             EditSnapshot.WatchSelection(accounts.accountsGrid, () => AccountChanged, LoadSelection);
             accounts.addButton.Click += AddAccount;
             accounts.saveButton.Click += SaveAccount;
-            accounts.roleField.Items.AddRange(new object[] { "Library Staff", "Librarian", "Library Member" });
+            accounts.roleField.Items.AddRange(new object[] { "Library Staff", "Librarian" });
             LoadSelection();
         }
 
         internal void OpenRules()
         {
+#if UI_PREVIEW
+            if (adminCard != null) { employeeSearch.Clear(); ShowAdministration(false); return; }
+#endif
             if (rules.memberTypeField.TextLength == 0) rules.memberTypeField.Text = "Student";
             RestoreRules();
             ShowPanel(rules);
@@ -77,6 +93,7 @@ namespace LibraryManagementSystem.UI.Pages
             grid.Columns[0].ReadOnly = grid.Columns[1].ReadOnly = true;
             foreach (System.Data.DataRow a in Services.App.Administration.Accounts().Rows)
             {
+                if (a[2].ToString() != "Library Staff" && a[2].ToString() != "Librarian") continue;
                 var row = grid.Rows[grid.Rows.Add(a[1],a[2],a[3])];
                 row.Tag = a[0];
                 row.Cells[2].Tag = a[3];

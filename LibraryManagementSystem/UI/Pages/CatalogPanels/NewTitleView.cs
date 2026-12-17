@@ -20,5 +20,7 @@ namespace LibraryManagementSystem.UI.Pages.CatalogPanels
             RoundedCorners.Apply(MoreDetailsButton, 7);
             RoundedCorners.Apply(CancelButton, 7);
         }
+
+
     }
 }
